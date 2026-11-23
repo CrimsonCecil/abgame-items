@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ABGame · 拍立得怪怪 · 第一人称测试需求 V0.4</title>
+<style>
+:root{--bg:#F2E9DA;--paper:#FBF6EC;--paper2:#F6EEDF;--ink:#2C241E;--muted:#776656;--line:#E3D5C0;--red:#E4503F;--mint:#2A9E86;--gold:#D8941A;--blue:#3D8FF0;--purple:#A86CE2;--night:#1F2734;
+--font:'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.6}
+.layout{display:grid;grid-template-columns:232px minmax(0,1fr);max-width:1300px;margin:0 auto}
+aside{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:22px 12px 22px 18px;border-right:1.5px dashed var(--line)}
+.brand{display:flex;gap:10px;align-items:center;margin-bottom:12px}
+.brand i{width:40px;height:40px;border-radius:12px;background:var(--ink);color:var(--paper);display:grid;place-items:center;font-style:normal;font-weight:800}
+.brand b{display:block;font-size:16px;line-height:1.2}.brand span{font-size:12px;color:var(--muted)}
+nav.toc a{display:flex;gap:8px;align-items:center;color:var(--ink);text-decoration:none;border-radius:9px}
+nav.toc a.l1{padding:6px 9px;font-size:14px;font-weight:600;margin-top:2px}
+nav.toc a.l1 em{font-style:normal;font-size:11px;width:24px;height:20px;border-radius:6px;background:var(--paper2);border:1px solid var(--line);display:grid;place-items:center;color:var(--muted);flex:none}
+nav.toc a.l1.cur{background:var(--ink);color:var(--paper)}nav.toc a.l1.cur em{background:#ffffff22;border-color:transparent;color:var(--paper)}
+nav.toc .subs{display:none;margin:2px 0 6px 20px;border-left:2px solid var(--line);padding-left:6px}
+nav.toc .grp.open .subs{display:block}
+nav.toc a.l2{padding:3px 8px;font-size:12.5px;color:var(--muted)}
+nav.toc a.l2.on{color:var(--ink);background:var(--paper);font-weight:700}
+nav.toc a:hover{background:var(--paper)}nav.toc a.l1.cur:hover{background:var(--ink)}
+.side-note{margin-top:14px;font-size:12px;color:var(--muted);padding:10px;border:1px dashed var(--line);border-radius:12px;background:var(--paper)}
+.side-note a{color:var(--ink)}
+main{padding:24px 28px 80px;min-width:0}
+header.top{background:var(--night);color:#fff;border-radius:20px;padding:20px 26px;margin-bottom:24px}
+header.top small{letter-spacing:.18em;color:#8FE3CF;font-size:12px}
+header.top h1{margin:6px 0;font-size:28px;line-height:1.25}
+header.top p{margin:0;color:#CFD6E2}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{font-size:12px;padding:2px 11px;border-radius:99px;border:1px solid #ffffff4d;color:#E8ECF3}
+.back{display:inline-block;margin-top:12px;font-size:13px;color:#FFE27A;text-decoration:none;border-bottom:1px dashed #FFE27A88}
+section{scroll-margin-top:14px;margin-bottom:34px}
+.sub{scroll-margin-top:14px;margin-top:14px}
+h2{font-size:21px;margin:0 0 4px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+h2 em{font-style:normal;background:var(--ink);color:var(--paper);font-size:13px;border-radius:7px;padding:1px 8px}
+h2 span{font-size:13px;font-weight:400;color:var(--muted)}
+h3{font-size:15.5px;margin:0 0 8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+h3 em{font-style:normal;font-size:12px;color:var(--muted);background:var(--paper2);border:1px solid var(--line);border-radius:6px;padding:0 6px}
+h3 small{font-weight:400;font-size:12.5px;color:var(--muted)}
+.card{background:var(--paper);border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:0 8px 22px -18px rgba(60,40,20,.35);overflow-x:auto}
+.grid{display:grid;gap:12px}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g21{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.mt{margin-top:10px}p{margin:3px 0}ul{margin:3px 0;padding-left:18px}li{margin:2px 0}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:middle}
+th{background:var(--paper2);font-weight:700;white-space:nowrap}
+td.c,th.c{text-align:center}
+code{font-family:Consolas,'Courier New',monospace;font-size:12.5px;background:#EFE5D3;border-radius:5px;padding:0 5px}
+.tag{display:inline-block;font-size:11.5px;padding:0 7px;border-radius:99px;border:1px solid var(--line);background:var(--paper2);color:var(--muted);white-space:nowrap}
+.p0{background:#F9DCD6;border-color:#E9A79A;color:#9A2F1F}.p1{background:#FFE9C7;border-color:#F2C778;color:#8A5A08}.p2{background:#E4ECFB;border-color:#B5C9EF;color:#2D4E8F}
+.pill{display:inline-block;font-size:12px;padding:1px 9px;border-radius:99px;border:1px solid;white-space:nowrap}
+.pill.off{background:#EFE5D3;border-color:#CDBFA9;color:#776656}.pill.on{background:#DDF1EA;border-color:#9ED3C4;color:#1F6F5E}.pill.pause{background:#FFE9C7;border-color:#F2C778;color:#8A5A08}.pill.back{background:#E4ECFB;border-color:#B5C9EF;color:#2D4E8F}.pill.bad{background:#F9DCD6;border-color:#E9A79A;color:#9A2F1F}
+.goal{border-top:5px solid var(--c)}
+.goal .n{font-size:12px;font-weight:800;letter-spacing:.12em;color:var(--c)}
+.goal b.t{display:block;font-size:17px;margin:2px 0 4px}
+.goal .q{font-size:13px;color:var(--muted)}
+.goal .pass{margin-top:8px;font-size:13px;background:var(--paper2);border-radius:10px;padding:5px 10px}
+.note{font-size:12.5px;color:var(--muted);margin-top:6px}
+.fig{background:#fff;border:1.5px solid var(--line);border-radius:14px;overflow:hidden}
+.fig svg{display:block;width:100%;height:auto}
+svg text{font-family:var(--font)}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{font:inherit;font-size:13px;border:0;background:var(--paper);padding:4px 13px;cursor:pointer;color:var(--ink)}
+.seg button.on{background:var(--ink);color:var(--paper)}
+.btn{font:inherit;font-size:13px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);border-radius:10px;padding:3px 12px;cursor:pointer}
+.btn:hover{background:var(--ink);color:var(--paper)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:8px;font-size:13px}
+.ctl input[type=range]{flex:1;min-width:140px;accent-color:var(--mint)}
+.meters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+.m{background:var(--paper2);border-radius:10px;padding:6px 10px;font-size:12.5px}
+.m div{display:flex;justify-content:space-between}.m code{background:none;padding:0;font-weight:700}
+.m i{display:block;height:6px;border-radius:9px;background:#E3D5C0;margin-top:4px;overflow:hidden}.m i b{display:block;height:100%;background:var(--mint);width:0}
+.ops{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;font-size:13px}
+.ops .warn{color:var(--red);font-weight:700}
+.legend{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px 12px;margin-top:10px;font-size:12.5px}
+.legend span b{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--red);color:#fff;font-size:11px;margin-right:5px}
+.k{display:inline-block;min-width:22px;text-align:center;font-size:12px;border:1px solid #CDBFA9;border-bottom-width:2px;border-radius:5px;padding:0 5px;background:#fff}
+.chiplist{display:flex;flex-wrap:wrap;gap:6px}
+.chiplist span{font-size:13px;padding:3px 10px;border-radius:10px;background:#fff;border:1px solid var(--line)}
+.chiplist.no span{color:var(--muted);text-decoration:line-through;text-decoration-color:#CDBFA9}
+.exitchips{display:flex;flex-wrap:wrap;gap:8px}
+.exitchips span{font-size:13px;padding:5px 12px;border-radius:12px;background:#F9DCD6;border:1px solid #E9A79A;color:#7A2618}
+.exitchips span.keep{background:#DDF1EA;border-color:#9ED3C4;color:#1F6F5E}
+.dims{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.dims div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 10px;text-align:center}
+.dims b{display:block;font-size:14px}.dims span{font-size:12px;color:var(--muted)}
+.dims i{display:block;font-style:normal;font-size:20px;font-weight:800;color:var(--c)}
+.mx th.ph{color:#fff;text-align:center;font-size:13px}
+.mx td{vertical-align:top;min-width:120px}
+.tk{display:block;margin:3px 0;font-size:12.5px;background:#fff;border:1px solid var(--line);border-left:4px solid var(--c);border-radius:8px;padding:2px 8px;line-height:1.45}
+.outs{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13.5px}
+.outs span{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:5px 12px}
+.outs b{color:var(--muted)}
+.outs span.end{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+/* 动效 */
+.fstep rect{animation:fpulse 5s infinite}
+@keyframes fpulse{0%,18%{stroke-width:4}22%,100%{stroke-width:1.5}}
+#sm .st rect{transition:stroke-width .25s}
+#sm .st.hl rect{stroke-width:4;filter:drop-shadow(0 0 6px rgba(216,148,26,.75))}
+#hud.mode-td .fpOnly{display:none}#hud.mode-fp .tdOnly{display:none}
+.hs{cursor:pointer}.hs circle.b{stroke:#fff;stroke-width:2}.hs text{fill:#fff;font-size:11px;font-weight:700;pointer-events:none}
+.hs .pl{transform-box:fill-box;transform-origin:center;animation:hpul 2.2s infinite}
+@keyframes hpul{from{transform:scale(1);opacity:.5}to{transform:scale(2.1);opacity:0}}
+.hs.dim{opacity:.18}.hs.hit circle.b{stroke:#2C241E;stroke-width:3}
+.hchip{font:inherit;font-size:12.5px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:2px 9px;cursor:pointer}
+.hchip b{color:var(--red);margin-right:3px}.hchip.hit{border-color:var(--ink);background:var(--paper2)}
+#chk tr{cursor:pointer}#chk tr.hit td{background:#FFF4D6}
+#chk td:first-child{font-weight:700;color:var(--muted)}
+@media(max-width:900px){.layout{grid-template-columns:1fr}aside{position:static;height:auto;border-right:0;border-bottom:1.5px dashed var(--line)}nav.toc .grp.open .subs{display:none}main{padding:16px 12px 60px}.g2,.g3,.g21{grid-template-columns:1fr}.legend{grid-template-columns:repeat(2,1fr)}.dims{grid-template-columns:repeat(2,1fr)}.meters{grid-template-columns:1fr}}
+</style></head><body>
+<div class="layout">
+<aside>
+  <div class="brand"><i>AB</i><div><b>第一人称测试</b><span>精灵球 · V0.4 · 给开发</span></div></div>
+  <nav class="toc" id="toc"></nav>
+  <div class="side-note">玩法细节见 <a href="ABGame_拍立得怪怪_第一人称_V0.4.html">V0.4 设计案</a>；保底方案 <a href="../V0.3/ABGame_拍立得怪怪_V0.3.html">V0.3 俯视</a>。<br>数值均为初值，CVar 可调。</div>
+</aside>
+<main>
+<header class="top">
+  <small>ABGAME · 精灵球 · V0.4 · 第一人称原型测试</small>
+  <h1>拍立得怪怪 · 第一人称测试需求</h1>
+  <p>做一个能切进第一人称、能拍一只怪的灰盒原型，回答三个问题：切得过去吗？穿不穿帮？好不好玩？</p>
+  <div class="chips"><span class="chip">灰盒原型</span><span class="chip">默认 3C 不动</span><span class="chip">举机才进第一人称</span><span class="chip">测完给 Go / No-Go</span></div>
+  <a class="back" href="ABGame_拍立得怪怪_第一人称_V0.4.html">← 返回 V0.4 设计案</a>
+</header>
+
+<!-- ============ 01 ============ -->
+<section id="s1" data-t="测试目的">
+<h2><em>01</em>测试目的 <span>三个问题 · 各有通过线</span></h2>
+<div class="sub" id="s1-1" data-t="三个问题">
+<h3>三个问题与通过线</h3>
+<div class="grid g3">
+  <div class="card goal" style="--c:var(--blue)"><div class="n">目的 1</div><b class="t">3C 切换可行性</b>
+    <p class="q">默认俯视下能平滑进出第一人称，不破坏镜头 / 移动 / 网络？</p>
+    <div class="pass">通过：进出 20 次无卡镜头、无朝向错乱，俯视完全复原</div></div>
+  <div class="card goal" style="--c:var(--red)"><div class="n">目的 2</div><b class="t">异常表现</b>
+    <p class="q">俯视做的场景和怪，拉到眼前、能抬头后露出什么？</p>
+    <div class="pass">通过：§06 清单全部跑完，P0 都有解法 + 成本</div></div>
+  <div class="card goal" style="--c:var(--mint)"><div class="n">目的 3</div><b class="t">临场感 · 值不值得做</b>
+    <p class="q">第一人称抓怪比俯视直接拍更紧张、更爽吗？</p>
+    <div class="pass">通过：「爽感」「想再拍」≥ 俯视 +0.5，眩晕 ≤ 2</div></div>
+</div>
+</div>
+<div class="sub" id="s1-2" data-t="测试流程">
+<h3>测试流程</h3>
+<div class="fig"><svg viewBox="0 0 760 124" role="img" aria-label="测试流程">
+  <rect width="760" height="124" fill="#FBF6EC"/>
+  <defs><marker id="arF" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#776656"/></marker></defs>
+  <g text-anchor="middle" font-size="14">
+    <g class="fstep"><rect x="14" y="24" width="124" height="56" rx="12" fill="#fff" stroke="#B9A892" stroke-width="1.5"/><text x="76" y="48" font-weight="700">① 灰盒原型</text><text x="76" y="67" font-size="11.5" fill="#776656">程序 · 美术 · UI</text></g>
+    <g class="fstep" style="--d:1"><rect x="165" y="24" width="124" height="56" rx="12" fill="#E4ECFB" stroke="#3D8FF0" stroke-width="1.5" style="animation-delay:1s"/><text x="227" y="48" font-weight="700" fill="#2D4E8F">② 3C 自测</text><text x="227" y="67" font-size="11.5">→ 目的 1</text></g>
+    <g class="fstep"><rect x="316" y="24" width="124" height="56" rx="12" fill="#F9DCD6" stroke="#E4503F" stroke-width="1.5" style="animation-delay:2s"/><text x="378" y="48" font-weight="700" fill="#9A2F1F">③ 异常排查</text><text x="378" y="67" font-size="11.5">→ 目的 2</text></g>
+    <g class="fstep"><rect x="467" y="24" width="124" height="56" rx="12" fill="#DDF1EA" stroke="#2A9E86" stroke-width="1.5" style="animation-delay:3s"/><text x="529" y="48" font-weight="700" fill="#1F6F5E">④ A/B 测评</text><text x="529" y="67" font-size="11.5">→ 目的 3</text></g>
+    <g class="fstep"><rect x="618" y="24" width="124" height="56" rx="12" fill="#2C241E" stroke="#D8941A" stroke-width="1.5" style="animation-delay:4s"/><text x="680" y="48" font-weight="700" fill="#FBF6EC">⑤ 评审</text><text x="680" y="67" font-size="11.5" fill="#FFE27A">Go / 改 / No-Go</text></g>
+    <g font-size="11.5" fill="#776656"><text x="76" y="104">可玩灰盒包</text><text x="227" y="104">进出 20 次记录</text><text x="378" y="104">异常清单</text><text x="529" y="104">打分 + 埋点</text><text x="680" y="104">结论 + 下一步</text></g>
+  </g>
+  <g stroke="#776656" stroke-width="1.6" marker-end="url(#arF)"><path d="M139 52H163"/><path d="M290 52H314"/><path d="M441 52H465"/><path d="M592 52H616"/></g>
+</svg></div>
+</div>
+</section>
+
+<!-- ============ 02 ============ -->
+<section id="s2" data-t="测试范围">
+<h2><em>02</em>测试范围 <span>只做验证三问必需的</span></h2>
+<div class="sub" id="s2-1" data-t="做 / 不做">
+<h3>做 / 不做</h3>
+<div class="grid g2">
+  <div class="card"><h3 style="color:var(--mint)">✅ 要做</h3><div class="chiplist">
+    <span>俯视 ⇄ 第一人称 + 过渡</span><span>走 · 转 · 跳 · 快门</span><span>取景框锁 1 只</span><span>灰盒抓怪结果</span><span>Debug · 埋点 · 俯视对照</span></div></div>
+  <div class="card"><h3 style="color:var(--muted)">❌ 不做</h3><div class="chiplist no">
+    <span>刮刮卡 / 照片入包</span><span>品阶 · 概率表</span><span>正式美术</span><span>断线 / 多人抢怪</span><span>非手机平台适配</span></div></div>
+</div>
+</div>
+<div class="sub" id="s2-2" data-t="测试场景">
+<h3>测试场景 <small>关卡指定 3 间，写进测试记录</small></h3>
+<div class="fig"><svg viewBox="0 0 760 200" role="img" aria-label="三类测试场景">
+  <rect width="760" height="200" fill="#FBF6EC"/>
+  <g font-size="13" font-weight="700"><text x="20" y="20">A 窄小房间</text><text x="270" y="20">B 走廊 / 通道</text><text x="540" y="20">C 大空间</text></g>
+  <!-- A -->
+  <rect x="20" y="30" width="210" height="120" rx="6" fill="#fff" stroke="#2C241E" stroke-width="2"/>
+  <g fill="#C9B595"><rect x="40" y="48" width="34" height="18" rx="3"/><rect x="92" y="48" width="34" height="18" rx="3"/><rect x="144" y="48" width="34" height="18" rx="3"/><rect x="40" y="80" width="34" height="18" rx="3"/><rect x="92" y="80" width="34" height="18" rx="3"/><rect x="144" y="80" width="34" height="18" rx="3"/><rect x="40" y="112" width="34" height="18" rx="3"/><rect x="92" y="112" width="34" height="18" rx="3"/></g>
+  <rect x="196" y="40" width="24" height="60" fill="#B9A892"/>
+  <!-- B -->
+  <rect x="270" y="66" width="230" height="44" rx="4" fill="#fff" stroke="#2C241E" stroke-width="2"/>
+  <g stroke="#FBF6EC" stroke-width="5"><path d="M310 66h22M380 66h22M340 110h22M420 110h22"/></g>
+  <g stroke="#B9A892" stroke-width="1.5"><path d="M472 70v36M478 70v36M484 70v36M490 70v36M496 70v36"/></g>
+  <path d="M286 88H460" stroke="#3D8FF0" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <!-- C -->
+  <rect x="540" y="30" width="200" height="120" rx="6" fill="#fff" stroke="#2C241E" stroke-width="2"/>
+  <g fill="#B9A892"><rect x="580" y="62" width="12" height="12"/><rect x="688" y="62" width="12" height="12"/><rect x="580" y="108" width="12" height="12"/><rect x="688" y="108" width="12" height="12"/></g>
+  <g text-anchor="middle"><g font-size="12.5" fill="#2C241E"><text x="125" y="172">天花板 · 贴墙穿模 · 近景物件</text><text x="385" y="172">空气墙 · 跨房间 · 远景 LOD</text><text x="640" y="172">远景剔除 · 光照 · 性能</text></g>
+  <g font-size="11.5" fill="#776656"><text x="125" y="190">教室 / 储物间</text><text x="385" y="190">长走廊 + 门口 + 楼梯口</text><text x="640" y="190">关卡最大的房间</text></g></g>
+</svg></div>
+</div>
+<div class="sub" id="s2-3" data-t="测试怪物">
+<h3>测试怪物 <small>GM 刷出 · 体型为示意</small></h3>
+<div class="fig"><svg viewBox="0 0 760 230" role="img" aria-label="五只怪与眼高对比">
+  <rect width="760" height="230" fill="#FBF6EC"/>
+  <rect x="0" y="180" width="760" height="50" fill="#F1E6D3"/><line x1="0" y1="180" x2="760" y2="180" stroke="#B9A892" stroke-width="2"/>
+  <line x1="20" y1="100" x2="754" y2="100" stroke="#2A9E86" stroke-width="1.5" stroke-dasharray="6 5"/>
+  <text x="754" y="94" text-anchor="end" font-size="12" fill="#1F6F5E">眼高 1.6m</text>
+  <!-- 角色 1.7m -->
+  <g transform="translate(60 180)"><rect x="-11" y="-70" width="22" height="64" rx="8" fill="#2C241E"/><circle cy="-76" r="10" fill="#2C241E"/></g>
+  <!-- C1 猫猫虫 0.4m -->
+  <g transform="translate(170 180)"><rect x="-30" y="-20" width="60" height="20" rx="10" fill="#F2B04A" stroke="#2C241E" stroke-width="2"/><circle cx="20" cy="-12" r="3" fill="#2C241E"/></g>
+  <!-- B1 抱抱熊 2.2m -->
+  <g transform="translate(290 180)"><rect x="-40" y="-96" width="80" height="96" rx="30" fill="#C98B5B" stroke="#2C241E" stroke-width="2"/><circle cx="-26" cy="-104" r="10" fill="#C98B5B" stroke="#2C241E" stroke-width="2"/><circle cx="26" cy="-104" r="10" fill="#C98B5B" stroke="#2C241E" stroke-width="2"/><circle cx="-12" cy="-70" r="4" fill="#2C241E"/><circle cx="12" cy="-70" r="4" fill="#2C241E"/></g>
+  <!-- B2 摇摇车 1.0m -->
+  <g transform="translate(420 180)"><rect x="-35" y="-40" width="70" height="30" rx="8" fill="#E4503F" stroke="#2C241E" stroke-width="2"/><rect x="-18" y="-50" width="36" height="12" rx="4" fill="#FFE27A" stroke="#2C241E" stroke-width="2"/><path d="M-38 -6Q0 8 38 -6" stroke="#2C241E" stroke-width="4" fill="none"/></g>
+  <!-- C2 远程怪 1.4m -->
+  <g transform="translate(550 180)"><path d="M-22 0Q-26-60 0-70Q26-60 22 0Z" fill="#A86CE2" stroke="#2C241E" stroke-width="2"/><circle cx="-7" cy="-46" r="4" fill="#FFE27A"/><circle cx="7" cy="-46" r="4" fill="#FFE27A"/></g>
+  <!-- C3 模特怪 1.8m -->
+  <g transform="translate(670 180)"><rect x="-14" y="-74" width="28" height="74" rx="6" fill="#D9CFC2" stroke="#2C241E" stroke-width="2"/><circle cy="-82" r="9" fill="#D9CFC2" stroke="#2C241E" stroke-width="2"/></g>
+  <g text-anchor="middle"><g font-size="12.5" font-weight="700"><text x="60" y="200">角色</text><text x="170" y="200">猫猫虫 C1</text><text x="290" y="200">抱抱熊 B1</text><text x="420" y="200">摇摇车 B2</text><text x="550" y="200">远程怪 C2</text><text x="670" y="200">模特怪 C3</text></g>
+  <g font-size="11.5" fill="#776656"><text x="60" y="218">1.7m</text><text x="170" y="218">小体型 · 要低头</text><text x="290" y="218">大体型 · 近景精度</text><text x="420" y="218">快移动 · 跟拍</text><text x="550" y="218">远程 · 被打视野</text><text x="670" y="218">人形 · 下巴 / 底面</text></g></g>
+</svg></div>
+</div>
+</section>
+
+<!-- ============ 03 ============ -->
+<section id="s3" data-t="3C 切换逻辑">
+<h2><em>03</em>3C 切换逻辑 <span>默认俯视不动，只在「举机」时进第一人称</span></h2>
+<div class="sub" id="s3-1" data-t="镜头过渡演示">
+<h3>镜头过渡演示 <small>拖动 / 播放看臂长、俯仰、FOV 怎么插值</small></h3>
+<div class="card">
+  <div class="ctl"><button class="btn" id="cIn" type="button">▶ 举机</button><button class="btn" id="cOut" type="button">◀ 收起</button><input type="range" id="cT" min="0" max="100" value="0" aria-label="过渡进度"><label><input type="checkbox" id="cReal"> 实际速度（默认慢放 ×8）</label></div>
+  <div class="fig"><svg id="cam3c" viewBox="0 0 760 380" role="img" aria-label="俯视到第一人称的镜头过渡侧视演示">
+    <defs><clipPath id="camClip"><rect x="0" y="0" width="760" height="330"/></clipPath><clipPath id="insClip"><rect x="0" y="0" width="220" height="124" rx="10"/></clipPath></defs>
+    <rect width="760" height="380" fill="#FBF6EC"/>
+    <rect x="0" y="330" width="760" height="50" fill="#E9DDC8"/>
+    <line x1="0" y1="330" x2="760" y2="330" stroke="#B9A892" stroke-width="2"/>
+    <line x1="250" y1="250" x2="760" y2="250" stroke="#A86CE2" stroke-width="2" stroke-dasharray="8 6"/>
+    <text x="256" y="243" font-size="12" fill="#7A4FB0">天花板 3.2m</text>
+    <text x="12" y="365" font-size="12" fill="#776656">侧视示意 · 1 格 ≈ 1m</text>
+    <g stroke="#CDBFA9" stroke-width="1"><path d="M560 330v8M585 330v8M610 330v8M635 330v8M660 330v8M685 330v8M710 330v8"/></g>
+    <polyline id="camPath" fill="none" stroke="#B9A892" stroke-width="1.5" stroke-dasharray="3 4"/>
+    <g clip-path="url(#camClip)">
+      <polygon id="camFr" fill="#3D8FF0" opacity=".1"/>
+      <line id="camE1" stroke="#3D8FF0" stroke-width="1.3" opacity=".7"/><line id="camE2" stroke="#3D8FF0" stroke-width="1.3" opacity=".7"/>
+    </g>
+    <line id="camArm" stroke="#3D8FF0" stroke-width="2.5" stroke-dasharray="6 5"/>
+    <g id="crossX"><circle r="6" fill="none" stroke="#E4503F" stroke-width="2"/><text x="9" y="-7" font-size="11" fill="#E4503F" font-weight="700">穿顶</text></g>
+    <g transform="translate(560 330)"><rect x="-9" y="-36" width="18" height="30" rx="7" fill="#2C241E"/><circle cy="-42" r="8" fill="#2C241E"/><rect x="-7" y="-6" width="5" height="6" fill="#2C241E"/><rect x="2" y="-6" width="5" height="6" fill="#2C241E"/></g>
+    <text x="560" y="350" text-anchor="middle" font-size="12">角色</text>
+    <g transform="translate(665 330)"><path d="M-16 0Q-24-30-12-30L-8-40 0-32 8-40 12-30Q24-30 16 0Z" fill="#A86CE2" stroke="#2C241E" stroke-width="2"/><circle cx="-6" cy="-18" r="4" fill="#FFE27A"/><circle cx="6" cy="-18" r="4" fill="#FFE27A"/></g>
+    <text x="665" y="350" text-anchor="middle" font-size="12">怪物 · 4.2m</text>
+    <g id="camG"><rect x="-16" y="-10" width="32" height="20" rx="4" id="camB" fill="#3D8FF0"/><rect x="14" y="-5" width="9" height="10" id="camL" fill="#3D8FF0"/></g>
+    <!-- 玩家画面 -->
+    <text x="12" y="190" font-size="12" font-weight="700">玩家画面</text>
+    <g transform="translate(12 198)">
+      <g clip-path="url(#insClip)">
+        <g id="insTD">
+          <rect width="220" height="124" fill="#E9DDC8"/>
+          <g stroke="#DCCDB4"><path d="M22 0v124M44 0v124M66 0v124M88 0v124M110 0v124M132 0v124M154 0v124M176 0v124M198 0v124M0 31h220M0 62h220M0 93h220"/></g>
+          <g fill="#C9B595"><rect x="30" y="18" width="26" height="14" rx="2"/><rect x="70" y="18" width="26" height="14" rx="2"/><rect x="30" y="48" width="26" height="14" rx="2"/><rect x="70" y="48" width="26" height="14" rx="2"/><rect x="160" y="72" width="26" height="14" rx="2"/></g>
+          <circle cx="150" cy="36" r="7" fill="#A86CE2" stroke="#2C241E" stroke-width="1.5"/>
+          <circle cx="110" cy="98" r="6" fill="#2C241E"/>
+        </g>
+        <g id="insFP" opacity="0">
+          <rect width="220" height="40" fill="#CBBFDE"/><text x="110" y="25" text-anchor="middle" font-size="11" fill="#5B3F8A">天花板？</text>
+          <rect y="40" width="220" height="40" fill="#F1E6D3"/><rect y="80" width="220" height="44" fill="#DCCAAE"/>
+          <g stroke="#BFAE92"><path d="M0 0L40 40M220 0L180 40M0 124L40 80M220 124L180 80"/><rect x="40" y="40" width="140" height="40" fill="none"/></g>
+          <g transform="translate(110 96) scale(1.3)"><path d="M-16 0Q-24-30-12-30L-8-40 0-32 8-40 12-30Q24-30 16 0Z" fill="#A86CE2" stroke="#2C241E" stroke-width="1.6"/><circle cx="-6" cy="-18" r="4" fill="#FFE27A"/><circle cx="6" cy="-18" r="4" fill="#FFE27A"/></g>
+          <g stroke="#2A9E86" stroke-width="3" fill="none"><path d="M66 58V46H78M142 46H154V58M154 100V112H142M78 112H66V100"/></g>
+          <rect x="170" y="98" width="44" height="26" rx="5" fill="#2C241E"/><circle cx="192" cy="110" r="7" fill="#8FE3CF"/>
+        </g>
+      </g>
+      <rect width="220" height="124" rx="10" fill="none" stroke="#2C241E" stroke-width="1.5"/>
+    </g>
+  </svg></div>
+  <div class="meters">
+    <div class="m"><div><span>臂长 SpringArm</span><code id="vArm">1700</code></div><i><b id="bArm"></b></i></div>
+    <div class="m"><div><span>Pitch</span><code id="vPit">−40°</code></div><i><b id="bPit"></b></i></div>
+    <div class="m"><div><span>FOV</span><code id="vFov">44</code></div><i><b id="bFov"></b></i></div>
+  </div>
+  <div class="ops"><b id="cState">① 俯视</b><span id="opMove" class="pill on">移动</span><span id="opLook" class="pill off">转镜头</span><span id="opShot" class="pill off">快门</span><span id="cWarn" class="warn"></span></div>
+</div>
+</div>
+
+<div class="sub" id="s3-2" data-t="状态机">
+<h3>状态机 <small>过渡中被强制退出 → 从当前插值位置直接反向</small></h3>
+<div class="fig"><svg id="sm" viewBox="0 0 760 222" role="img" aria-label="3C 切换状态机">
+  <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#776656"/></marker></defs>
+  <rect width="760" height="222" fill="#FBF6EC"/>
+  <g font-size="13" text-anchor="middle">
+    <g class="st" id="st1"><rect x="14" y="70" width="120" height="56" rx="12" fill="#E4ECFB" stroke="#3D8FF0" stroke-width="1.5"/><text x="74" y="94" font-weight="700" fill="#2D4E8F">① 俯视</text><text x="74" y="113" font-size="11.5" fill="#2C241E">装备拍立得</text></g>
+    <g class="st" id="st2"><rect x="178" y="70" width="120" height="56" rx="12" fill="#fff" stroke="#B9A892" stroke-width="1.5"/><text x="238" y="94" font-weight="700">② 进入过渡</text><text x="238" y="113" font-size="11.5" fill="#776656">0.25s · 锁转镜头</text></g>
+    <g class="st" id="st3"><rect x="342" y="70" width="128" height="56" rx="12" fill="#DDF1EA" stroke="#2A9E86" stroke-width="1.5"/><text x="406" y="94" font-weight="700" fill="#1F6F5E">③ 第一人称取景</text><text x="406" y="113" font-size="11.5" fill="#2C241E">走 · 转 · 跳 · 锁怪</text></g>
+    <g class="st" id="st4"><rect x="600" y="14" width="130" height="56" rx="12" fill="#FFE9C7" stroke="#D8941A" stroke-width="1.5"/><text x="665" y="38" font-weight="700" fill="#8A5A08">④ 抓怪演出</text><text x="665" y="57" font-size="11.5" fill="#2C241E">不能再拍 · 可走</text></g>
+    <g class="st" id="st5"><rect x="600" y="128" width="130" height="56" rx="12" fill="#fff" stroke="#B9A892" stroke-width="1.5"/><text x="665" y="152" font-weight="700">⑤ 退出过渡</text><text x="665" y="171" font-size="11.5" fill="#776656">0.20s · 复原俯视</text></g>
+  </g>
+  <g stroke="#776656" stroke-width="1.6" fill="none" marker-end="url(#ar)">
+    <path d="M134 98H176"/><path d="M298 98H340"/>
+    <path d="M470 80Q530 40 598 38"/><path d="M600 56Q540 70 472 94"/>
+    <path d="M470 112Q530 156 598 156"/>
+    <path d="M600 176Q330 222 76 128"/>
+  </g>
+  <g font-size="11.5" fill="#2C241E">
+    <text x="155" y="90" text-anchor="middle">点「举机」</text>
+    <text x="319" y="90" text-anchor="middle">过渡完</text>
+    <text x="482" y="34">快门 · 校验通过</text>
+    <text x="528" y="98" fill="#776656">演出结束</text>
+    <text x="505" y="170">收起 / 强制退出</text>
+    <text x="300" y="214" text-anchor="middle" fill="#776656">过渡完 → 回到俯视，仍装备拍立得</text>
+  </g>
+</svg></div>
+</div>
+
+<div class="grid g2 mt">
+<div class="sub card" id="s3-3" data-t="参数对照" style="margin-top:0">
+<h3>参数对照 <span class="tag">全部 CVar</span></h3>
+<table>
+<tr><th>项</th><th>俯视</th><th>第一人称</th></tr>
+<tr><td>臂长</td><td>1700</td><td>0 · 挂头部 Socket · 关碰撞</td></tr>
+<tr><td>机位</td><td>≈11m 高</td><td>眼高（胶囊顶 −10cm）</td></tr>
+<tr><td>Pitch</td><td>固定 −40°</td><td>±60° · 进入时 −10°</td></tr>
+<tr><td>Yaw</td><td>固定</td><td>玩家控 · 进入 = 角色朝向</td></tr>
+<tr><td>FOV</td><td>44</td><td>75（测 65 / 75 / 90）</td></tr>
+<tr><td>近裁剪</td><td>默认</td><td>5cm</td></tr>
+<tr><td>角色朝向</td><td>跟移动</td><td>跟镜头 Yaw · 摇杆变平移</td></tr>
+<tr><td>移速</td><td>100%</td><td>× 0.6（推杆控速保留）</td></tr>
+<tr><td>自身模型</td><td>可见</td><td>只显示手 + 相机</td></tr>
+</table></div>
+<div class="sub card" id="s3-4" data-t="现有镜头功能" style="margin-top:0">
+<h3>现有镜头功能怎么处理 <small>来自 TAPD</small></h3>
+<table>
+<tr><th>功能</th><th class="c">举机中</th><th class="c">退出后</th></tr>
+<tr><td>房间限制镜头范围</td><td class="c"><span class="pill off">关闭</span></td><td class="c"><span class="pill back">平滑回限位</span></td></tr>
+<tr><td>下沿墙隐藏</td><td class="c"><span class="pill on">全部显示</span></td><td class="c"><span class="pill back">重新隐藏</span></td></tr>
+<tr><td>摄像机阻挡 CE2.0</td><td class="c"><span class="pill off">不参与</span></td><td class="c"><span class="pill back">恢复 · 别推走镜头</span></td></tr>
+<tr><td>被盯 · 臂长修正</td><td class="c"><span class="pill pause">暂停</span></td><td class="c"><span class="pill back">按被盯数重算</span></td></tr>
+<tr><td>长按拖镜头</td><td class="c"><span class="pill off">禁用</span></td><td class="c"><span class="pill back">恢复</span></td></tr>
+<tr><td>切房间过渡</td><td class="c"><span class="pill pause">不切机位</span></td><td class="c"><span class="pill back">以新房间为准</span></td></tr>
+<tr><td>ServerUpdateCamera</td><td class="c"><span class="pill off">不依赖</span></td><td class="c"><span class="pill back">不变</span></td></tr>
+</table>
+<p class="note">快门 RPC 自带一次镜头位置 + 朝向，不靠 ServerUpdateCamera 判定。</p></div>
+</div>
+</section>
+
+<!-- ============ 04 ============ -->
+<section id="s4" data-t="交互操作">
+<h2><em>04</em>交互操作逻辑 <span>手机为准 · PC 仅开发自测</span></h2>
+<div class="sub" id="s4-1" data-t="HUD 布局">
+<h3>HUD 布局 <span class="seg" id="hudSeg"><button type="button" data-h="td">俯视（装备相机）</button><button type="button" data-h="fp" class="on">举机中</button></span></h3>
+<div class="fig"><svg id="hud" class="mode-fp" viewBox="0 0 760 350" role="img" aria-label="手机 HUD 布局示意">
+  <defs><clipPath id="scr"><rect x="34" y="24" width="692" height="302" rx="16"/></clipPath>
+  <linearGradient id="hitG" x1="0" x2="1"><stop offset="0" stop-color="#E4503F" stop-opacity=".75"/><stop offset="1" stop-color="#E4503F" stop-opacity="0"/></linearGradient></defs>
+  <rect width="760" height="350" fill="#FBF6EC"/>
+  <rect x="10" y="8" width="740" height="334" rx="34" fill="#2C241E"/>
+  <g clip-path="url(#scr)">
+    <g class="fpOnly">
+      <rect x="34" y="24" width="692" height="78" fill="#CBBFDE"/><rect x="34" y="102" width="692" height="112" fill="#F1E6D3"/><rect x="34" y="214" width="692" height="112" fill="#DCCAAE"/>
+      <g stroke="#BFAE92" stroke-width="1.5"><path d="M34 24L200 102M726 24L560 102M34 326L200 214M726 326L560 214"/><rect x="200" y="102" width="360" height="112" fill="none"/></g>
+      <rect x="84" y="226" width="96" height="28" rx="3" fill="#C9B595"/><path d="M92 254v30M172 254v30" stroke="#A8936F" stroke-width="5"/>
+      <g transform="translate(380 214) scale(2.2)"><path d="M-16 0Q-24-30-12-30L-8-40 0-32 8-40 12-30Q24-30 16 0Z" fill="#A86CE2" stroke="#2C241E" stroke-width="1.4"/><circle cx="-6" cy="-18" r="4" fill="#FFE27A"/><circle cx="6" cy="-18" r="4" fill="#FFE27A"/></g>
+      <rect x="34" y="120" width="40" height="206" fill="url(#hitG)"/>
+    </g>
+    <g class="tdOnly">
+      <rect x="34" y="24" width="692" height="302" fill="#E9DDC8"/>
+      <g stroke="#DCCDB4"><path d="M80 24v302M126 24v302M172 24v302M218 24v302M264 24v302M310 24v302M356 24v302M402 24v302M448 24v302M494 24v302M540 24v302M586 24v302M632 24v302M678 24v302M34 70h692M34 116h692M34 162h692M34 208h692M34 254h692M34 300h692"/></g>
+      <g fill="#C9B595"><rect x="230" y="70" width="60" height="30" rx="3"/><rect x="310" y="70" width="60" height="30" rx="3"/><rect x="230" y="130" width="60" height="30" rx="3"/><rect x="310" y="130" width="60" height="30" rx="3"/></g>
+      <circle cx="470" cy="110" r="12" fill="#A86CE2" stroke="#2C241E" stroke-width="2"/>
+      <circle cx="400" cy="210" r="13" fill="#2C241E"/><path d="M400 210l14-8" stroke="#2C241E" stroke-width="4"/>
+    </g>
+    <rect x="380" y="24" width="346" height="302" fill="#2A9E86" opacity=".07"/>
+    <path d="M380 24V326" stroke="#2A9E86" stroke-width="1.5" stroke-dasharray="6 5"/>
+    <text class="fpOnly" x="418" y="50" font-size="13" fill="#1F6F5E" font-weight="700">右半屏拖动 = 转镜头</text>
+    <text class="tdOnly" x="418" y="50" font-size="13" fill="#1F6F5E" font-weight="700">长按空白 = 拖镜头（原有）</text>
+    <g class="fpOnly">
+      <g stroke="#2A9E86" stroke-width="4" fill="none"><path d="M299 138V115H322M438 115H461V138M461 212V236H438M322 236H299V212"/></g>
+      <path d="M372 175h16M380 167v16" stroke="#fff" stroke-width="2"/>
+      <rect x="330" y="244" width="100" height="22" rx="11" fill="#2A9E86"/><text x="380" y="259" text-anchor="middle" font-size="12" fill="#fff">4.2m · 可拍</text>
+      <rect x="54" y="40" width="76" height="30" rx="15" fill="#2C241E"/><text x="92" y="60" text-anchor="middle" font-size="13" fill="#fff">收起</text>
+      <rect x="300" y="282" width="162" height="34" rx="8" fill="none" stroke="#776656" stroke-dasharray="5 4"/><text x="381" y="304" text-anchor="middle" font-size="12" fill="#776656">道具栏隐藏</text>
+    </g>
+    <g class="tdOnly" fill="#fff" stroke="#776656"><rect x="300" y="282" width="36" height="34" rx="6"/><rect x="342" y="282" width="36" height="34" rx="6"/><rect x="384" y="282" width="36" height="34" rx="6"/><rect x="426" y="282" width="36" height="34" rx="6"/></g>
+    <circle cx="124" cy="262" r="46" fill="#2C241E" fill-opacity=".16" stroke="#2C241E" stroke-opacity=".5" stroke-width="2"/><circle cx="124" cy="262" r="18" fill="#2C241E" fill-opacity=".45"/>
+    <circle cx="566" cy="292" r="22" fill="#2C241E" fill-opacity=".78"/><text x="566" y="297" text-anchor="middle" font-size="13" fill="#fff">跳</text>
+    <circle cx="652" cy="258" r="38" fill="#E4503F" stroke="#fff" stroke-width="3"/>
+    <text class="fpOnly" x="652" y="264" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">快门</text>
+    <text class="tdOnly" x="652" y="264" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">举机</text>
+  </g>
+  <g font-size="11" font-weight="700" text-anchor="middle" fill="#fff">
+    <g><circle cx="178" cy="218" r="11" fill="#E4503F" stroke="#fff" stroke-width="2"/><text x="178" y="222">1</text></g>
+    <g><circle cx="402" cy="45" r="11" fill="#E4503F" stroke="#fff" stroke-width="2"/><text x="402" y="49">2</text></g>
+    <g><circle cx="700" cy="214" r="11" fill="#E4503F" stroke="#fff" stroke-width="2"/><text x="700" y="218">3</text></g>
+    <g><circle cx="530" cy="266" r="11" fill="#E4503F" stroke="#fff" stroke-width="2"/><text x="530" y="270">4</text></g>
+    <g class="fpOnly"><circle cx="144" cy="55" r="11" fill="#E4503F" stroke="#fff" stroke-width="2"/><text x="144" y="59">5</text></g>
+    <g class="fpOnly"><circle cx="476" cy="114" r="11" fill="#E4503F" stroke="#fff" stroke-width="2"/><text x="476" y="118">6</text></g>
+    <g><circle cx="478" cy="299" r="11" fill="#E4503F" stroke="#fff" stroke-width="2"/><text x="478" y="303">7</text></g>
+    <g class="fpOnly"><circle cx="54" cy="106" r="11" fill="#E4503F" stroke="#fff" stroke-width="2"/><text x="54" y="110">8</text></g>
+  </g>
+</svg></div>
+<div class="legend">
+  <span><b>1</b>左摇杆 · 移动（不变）</span><span><b>2</b>右半屏拖动 · 转镜头</span><span><b>3</b>攻击键 · 举机 → 快门</span><span><b>4</b>跳 · 用来测天花板</span>
+  <span><b>5</b>收起 · 退出第一人称</span><span><b>6</b>取景框 · 40% 屏高 4:3</span><span><b>7</b>道具栏 · 举机时隐藏</span><span><b>8</b>红边 · 受击方向</span>
+</div>
+</div>
+
+<div class="grid g2 mt">
+<div class="sub card" id="s4-2" data-t="按键映射" style="margin-top:0">
+<h3>按键映射</h3>
+<table>
+<tr><th>操作</th><th>手机</th><th>PC</th><th>状态</th></tr>
+<tr><td>移动</td><td>左摇杆</td><td><span class="k">WASD</span></td><td>全程</td></tr>
+<tr><td>举机</td><td>攻击键「举机」</td><td>右键</td><td>①</td></tr>
+<tr><td>转镜头</td><td>右半屏拖动</td><td>鼠标</td><td>③ ④</td></tr>
+<tr><td>快门</td><td>攻击键「快门」</td><td>左键</td><td>③ 绿框</td></tr>
+<tr><td>收起</td><td>「收起」/ 相机槽</td><td>右键 <span class="k">Esc</span></td><td>③ ④</td></tr>
+<tr><td>跳</td><td>保留</td><td><span class="k">空格</span></td><td>③</td></tr>
+<tr><td>其他道具</td><td>隐藏</td><td>禁用</td><td>③ ④</td></tr>
+</table>
+<p class="note">④ 中点收起：演出播完再退出。</p></div>
+<div class="sub card" id="s4-3" data-t="触控判定" style="margin-top:0">
+<h3>触控判定 <small>右半屏和按钮重叠时</small></h3>
+<div class="fig"><svg viewBox="0 0 380 210" role="img" aria-label="触控判定流程">
+  <defs><marker id="arT" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#776656"/></marker></defs>
+  <rect width="380" height="210" fill="#FBF6EC"/>
+  <rect x="120" y="10" width="140" height="34" rx="17" fill="#2C241E"/><text x="190" y="32" text-anchor="middle" font-size="13" fill="#fff">手指按下</text>
+  <path d="M190 62L270 96L190 130L110 96Z" fill="#fff" stroke="#B9A892" stroke-width="1.5"/><text x="190" y="101" text-anchor="middle" font-size="12.5">按下点在按钮上？</text>
+  <rect x="10" y="156" width="130" height="40" rx="10" fill="#FFE9C7" stroke="#D8941A" stroke-width="1.5"/><text x="75" y="181" text-anchor="middle" font-size="13" font-weight="700" fill="#8A5A08">按钮生效</text>
+  <rect x="240" y="156" width="130" height="40" rx="10" fill="#DDF1EA" stroke="#2A9E86" stroke-width="1.5"/><text x="305" y="174" text-anchor="middle" font-size="13" font-weight="700" fill="#1F6F5E">转镜头</text><text x="305" y="190" text-anchor="middle" font-size="11" fill="#2C241E">拖过按钮也不触发</text>
+  <g stroke="#776656" stroke-width="1.6" fill="none" marker-end="url(#arT)"><path d="M190 44V60"/><path d="M130 112L80 154"/><path d="M250 112L300 154"/></g>
+  <g font-size="12" fill="#2C241E"><text x="88" y="128">是</text><text x="282" y="128">否</text></g>
+</svg></div></div>
+</div>
+
+<div class="sub" id="s4-4" data-t="锁定判定">
+<h3>锁定判定 <small>多只时取离准星最近；换目标需再近 5°（防抖）</small></h3>
+<div class="fig"><svg viewBox="0 0 760 166" role="img" aria-label="取景框锁定判定流程">
+  <defs><marker id="arL" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#776656"/></marker></defs>
+  <rect width="760" height="166" fill="#FBF6EC"/>
+  <g fill="#fff" stroke="#B9A892" stroke-width="1.5"><path d="M80 23L148 55L80 87L12 55Z"/><path d="M245 23L313 55L245 87L177 55Z"/><path d="M410 23L478 55L410 87L342 55Z"/><path d="M575 23L643 55L575 87L507 55Z"/></g>
+  <g text-anchor="middle" font-size="12.5"><text x="80" y="60">框内有怪？</text><text x="245" y="60">≤ 6m？</text><text x="410" y="60">无遮挡？</text><text x="575" y="60">非首领？</text></g>
+  <rect x="666" y="35" width="84" height="40" rx="10" fill="#DDF1EA" stroke="#2A9E86" stroke-width="2"/><text x="708" y="60" text-anchor="middle" font-size="13" font-weight="700" fill="#1F6F5E">绿框 可拍</text>
+  <rect x="20" y="118" width="120" height="34" rx="10" fill="#fff" stroke="#B9A892" stroke-width="1.5"/>
+  <g fill="#F9DCD6" stroke="#E4503F" stroke-width="1.5"><rect x="185" y="118" width="120" height="34" rx="10"/><rect x="350" y="118" width="120" height="34" rx="10"/><rect x="515" y="118" width="120" height="34" rx="10"/></g>
+  <g text-anchor="middle" font-size="12.5"><text x="80" y="140" fill="#776656">白框 · 无目标</text><text x="245" y="140" fill="#9A2F1F">红框 · 太远</text><text x="410" y="140" fill="#9A2F1F">红框 · 被挡</text><text x="575" y="140" fill="#9A2F1F">红框 · 首领</text></g>
+  <g stroke="#776656" stroke-width="1.6" fill="none" marker-end="url(#arL)"><path d="M148 55H175"/><path d="M313 55H340"/><path d="M478 55H505"/><path d="M643 55H664"/><path d="M80 87V116"/><path d="M245 87V116"/><path d="M410 87V116"/><path d="M575 87V116"/></g>
+  <g font-size="11.5" fill="#2C241E"><text x="155" y="48">是</text><text x="320" y="48">是</text><text x="485" y="48">是</text><text x="648" y="48">是</text><text x="86" y="106">否</text><text x="251" y="106">否</text><text x="416" y="106">否</text><text x="581" y="106">否</text></g>
+</svg></div>
+<div class="card mt"><div class="grid g21" style="align-items:center">
+  <div>
+    <div class="ctl" style="margin:0 0 8px"><span>距离</span><input type="range" id="lD" min="0.5" max="10" step="0.1" value="4.2" aria-label="距离"><code id="lDv">4.2m</code></div>
+    <div class="ctl" style="margin:0"><label><input type="checkbox" id="lI" checked> 怪在框内</label><label><input type="checkbox" id="lO"> 有遮挡</label><label><input type="checkbox" id="lB"> 首领</label></div>
+    <p class="note">试一下：拖距离过 6m、勾遮挡 / 首领，看框色变化。射线 = 镜头 → 怪物胶囊中心 Line Trace。</p>
+  </div>
+  <div class="fig"><svg viewBox="0 0 360 220" role="img" aria-label="取景框锁定演示">
+    <rect width="360" height="150" fill="#F1E6D3"/><rect y="150" width="360" height="70" fill="#DCCAAE"/>
+    <g id="lM" transform="translate(180 150)"><path d="M-16 0Q-24-30-12-30L-8-40 0-32 8-40 12-30Q24-30 16 0Z" fill="#A86CE2" stroke="#2C241E" stroke-width="1.5"/><circle cx="-6" cy="-18" r="4" fill="#FFE27A"/><circle cx="6" cy="-18" r="4" fill="#FFE27A"/><path id="lCr" d="M-10 -42L-10 -52L-5 -46L0 -54L5 -46L10 -52L10 -42Z" fill="#D8941A" stroke="#2C241E" stroke-width="1"/></g>
+    <g id="lOb"><rect x="135" y="104" width="94" height="116" rx="4" fill="#B9A892"/><text x="182" y="166" text-anchor="middle" font-size="12" fill="#fff">遮挡物</text></g>
+    <g id="lF" stroke="#2A9E86" stroke-width="4" fill="none"><path d="M116 92V72H136M224 72H244V92M244 148V168H224M136 168H116V148"/></g>
+    <path d="M174 120h12M180 114v12" stroke="#fff" stroke-width="2"/>
+    <rect x="80" y="184" width="200" height="26" rx="13" fill="#fff" stroke="#E3D5C0"/>
+    <text id="lT" x="180" y="202" text-anchor="middle" font-size="13" font-weight="700" fill="#1F6F5E">绿框 · 可拍 4.2m</text>
+  </svg></div>
+</div></div>
+</div>
+
+<div class="sub" id="s4-5" data-t="强制退出">
+<h3>强制退出</h3>
+<div class="card"><div class="exitchips">
+  <span>硬控 / 倒地 / 死亡</span><span>换武器 / 用药 / 开背包</span><span>撤离读条 / 被传送（含嗷呜座机）</span><span>过场 / 剧情镜头接管</span><span class="keep">普通受击 → 不退出，加红边方向提示</span>
+</div></div>
+</div>
+</section>
+
+<!-- ============ 05 ============ -->
+<section id="s5" data-t="灰盒抓怪">
+<h2><em>05</em>灰盒抓怪 <span>够判断手感就行 · 两档演出对比</span></h2>
+<div class="sub" id="s5-1" data-t="演出时间轴">
+<h3>演出时间轴 <span class="seg" id="capSeg"><button type="button" data-r="1" class="on">结果：成功</button><button type="button" data-r="0">结果：失败</button></span></h3>
+<div class="card">
+<div class="ctl"><button class="btn" type="button" data-cap="1">▶ 播放 T1 极简（必做）</button><button class="btn" type="button" data-cap="2">▶ 播放 T2 三晃相纸（加分）</button></div>
+<div class="fig"><svg id="capTL" viewBox="0 0 760 196" role="img" aria-label="抓怪演出时间轴">
+  <rect width="760" height="196" fill="#FBF6EC"/>
+  <g font-size="13" font-weight="700"><text x="14" y="77">T1 极简</text><text x="14" y="137">T2 三晃</text></g>
+  <line x1="167.7" y1="40" x2="167.7" y2="160" stroke="#E4503F" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="172" y="34" font-size="11.5" fill="#9A2F1F">服务器二次校验 · 冻结怪物 AI</text>
+  <g id="lane1">
+    <rect x="120" y="55" width="47.7" height="34" fill="#E3D5C0"/><rect x="167.7" y="55" width="23.8" height="34" fill="#fff" stroke="#B9A892"/><rect x="191.5" y="55" width="167" height="34" fill="#FFE9C7"/><rect x="358.5" y="55" width="143" height="34" fill="#DDF1EA"/>
+    <g font-size="11.5" text-anchor="middle"><text x="144" y="76">预备</text><text x="179.6" y="76">闪</text><text x="275" y="76">停顿揭晓 0.7s</text><text x="430" y="76">飞入相机 / 恢复</text></g>
+  </g>
+  <g id="lane2">
+    <rect x="120" y="115" width="47.7" height="34" fill="#E3D5C0"/><rect x="167.7" y="115" width="23.8" height="34" fill="#fff" stroke="#B9A892"/><rect x="191.5" y="115" width="393.5" height="34" fill="#FFE9C7"/><rect x="585" y="115" width="143" height="34" fill="#DDF1EA"/>
+    <path d="M322.6 115v34M453.8 115v34" stroke="#F2C778" stroke-width="1.5"/>
+    <g font-size="11.5" text-anchor="middle"><text x="144" y="136">预备</text><text x="179.6" y="136">闪</text><text x="257" y="136">晃 1</text><text x="388" y="136">晃 2</text><text x="519" y="136">晃 3</text><text x="656" y="136">飞入 / 恢复</text></g>
+  </g>
+  <line x1="120" y1="168" x2="740" y2="168" stroke="#B9A892"/>
+  <g font-size="11" fill="#776656" text-anchor="middle"><text x="120" y="184">0s</text><text x="239" y="184">0.5</text><text x="358.5" y="184">1.0</text><text x="477.7" y="184">1.5</text><text x="597" y="184">2.0</text><text x="716" y="184">2.5s</text></g>
+  <g stroke="#B9A892"><path d="M120 168v5M239 168v5M358.5 168v5M477.7 168v5M597 168v5M716 168v5"/></g>
+  <line id="capPH" x1="120" y1="44" x2="120" y2="160" stroke="#2C241E" stroke-width="2.5" opacity="0"/>
+</svg></div>
+<div class="cap2 mt">
+<div class="fig" style="width:300px;flex:none"><svg viewBox="0 0 240 200" role="img" aria-label="抓怪演出预览">
+  <rect width="240" height="120" fill="#F1E6D3"/><rect y="120" width="240" height="80" fill="#DCCAAE"/>
+  <g stroke="#2A9E86" stroke-width="3.5" fill="none"><path d="M60 58V40H78M162 40H180V58M180 132V150H162M78 150H60V132"/></g>
+  <g id="pvM" transform="translate(120 140) scale(1.6)"><path id="pvMp" d="M-16 0Q-24-30-12-30L-8-40 0-32 8-40 12-30Q24-30 16 0Z" fill="#A86CE2" stroke="#2C241E" stroke-width="1.3"/><circle cx="-6" cy="-18" r="4" fill="#FFE27A"/><circle cx="6" cy="-18" r="4" fill="#FFE27A"/></g>
+  <g id="pvC" transform="translate(120 98)" opacity="0"><rect x="-30" y="-40" width="60" height="76" rx="3" fill="#fff" stroke="#2C241E" stroke-width="1.5"/><rect x="-24" y="-34" width="48" height="48" fill="#A86CE2" opacity=".55"/></g>
+  <rect x="186" y="156" width="46" height="32" rx="6" fill="#2C241E"/><circle cx="209" cy="172" r="8" fill="#8FE3CF"/>
+  <rect id="pvF" width="240" height="200" fill="#fff" opacity="0"/>
+  <rect x="8" y="8" width="150" height="24" rx="12" fill="#fff" stroke="#E3D5C0"/>
+  <text id="pvT" x="18" y="25" font-size="13" font-weight="700" fill="#2C241E">点上方按钮播放</text>
+</svg></div>
+<table style="flex:1">
+<tr><th>阶段</th><th>T1 极简</th><th>T2 三晃</th></tr>
+<tr><td>预备 0~0.2s</td><td colspan="2">结束时服务器二次校验，不过则取消</td></tr>
+<tr><td>闪 0.2s</td><td colspan="2">白闪 0.1s + 咔嚓；怪物冻结、不可受击</td></tr>
+<tr><td>揭晓</td><td>停顿 0.7s</td><td>怪变竖立相纸，晃 3 × 0.55s</td></tr>
+<tr><td>成功</td><td colspan="2">缩小飞入右下相机 0.6s · 飘字「抓到了！」</td></tr>
+<tr><td>失败</td><td colspan="2">原地恢复（位置 / 血量不变）+ 抖身怒吼</td></tr>
+</table>
+</div>
+<p class="note">结果由 GM 决定：<code>ab.fp.ForceResult</code> 0 = 50% 随机 · 1 = 必成功 · 2 = 必失败。T2 可后补，但测有趣度前最好有。</p>
+</div>
+</div>
+<div class="sub" id="s5-2" data-t="结果分支">
+<h3>结果分支</h3>
+<div class="fig"><svg viewBox="0 0 760 170" role="img" aria-label="抓怪结果分支">
+  <defs><marker id="arR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#776656"/></marker></defs>
+  <rect width="760" height="170" fill="#FBF6EC"/>
+  <rect x="14" y="55" width="90" height="40" rx="20" fill="#2C241E"/><text x="59" y="80" text-anchor="middle" font-size="13" fill="#fff">按快门</text>
+  <path d="M200 41L278 75L200 109L122 75Z" fill="#fff" stroke="#B9A892" stroke-width="1.5"/><text x="200" y="72" text-anchor="middle" font-size="13" font-weight="700">服务器校验</text><text x="200" y="88" text-anchor="middle" font-size="11">距离 · 遮挡 · 存活</text>
+  <rect x="140" y="128" width="120" height="30" rx="10" fill="#F9DCD6" stroke="#E4503F" stroke-width="1.5"/><text x="200" y="148" text-anchor="middle" font-size="12.5" fill="#9A2F1F">取消 · 框变红</text>
+  <rect x="310" y="55" width="130" height="40" rx="10" fill="#FFE9C7" stroke="#D8941A" stroke-width="1.5"/><text x="375" y="80" text-anchor="middle" font-size="13">冻结怪物 · 演出</text>
+  <path d="M530 41L600 75L530 109L460 75Z" fill="#fff" stroke="#B9A892" stroke-width="1.5"/><text x="530" y="80" text-anchor="middle" font-size="13" font-weight="700">GM 结果</text>
+  <rect x="636" y="16" width="114" height="46" rx="10" fill="#DDF1EA" stroke="#2A9E86" stroke-width="1.5"/><text x="693" y="36" text-anchor="middle" font-size="13" font-weight="700" fill="#1F6F5E">成功</text><text x="693" y="53" text-anchor="middle" font-size="11">飞入相机 · 移除怪</text>
+  <rect x="636" y="88" width="114" height="46" rx="10" fill="#F9DCD6" stroke="#E4503F" stroke-width="1.5"/><text x="693" y="108" text-anchor="middle" font-size="13" font-weight="700" fill="#9A2F1F">失败</text><text x="693" y="125" text-anchor="middle" font-size="11">原地恢复 · 怒吼</text>
+  <g stroke="#776656" stroke-width="1.6" fill="none" marker-end="url(#arR)"><path d="M104 75H120"/><path d="M200 109V126"/><path d="M278 75H308"/><path d="M440 75H458"/><path d="M590 64L634 42"/><path d="M590 86L634 108"/></g>
+  <g font-size="11.5"><text x="208" y="122">否</text><text x="286" y="68">是</text></g>
+</svg></div>
+</div>
+</section>
+
+<!-- ============ 06 ============ -->
+<section id="s6" data-t="异常排查">
+<h2><em>06</em>异常排查 <span>每条：截图 + 房间 + 坐标 + 朝向（GM 截图自动带）</span></h2>
+<div class="sub" id="s6-1" data-t="排查热区图">
+<h3>排查热区图 <small>点编号 → 高亮下方清单</small></h3>
+<div class="fig"><svg id="hot" viewBox="0 0 760 300" role="img" aria-label="教室剖面异常排查热区">
+  <rect width="760" height="300" fill="#FBF6EC"/>
+  <rect x="0" y="0" width="760" height="110" fill="#EFE8F7"/>
+  <text x="370" y="58" text-anchor="middle" font-size="12.5" fill="#7A4FB0">房间外 / 顶面：俯视下看不到，可能根本没做</text>
+  <rect x="0" y="270" width="760" height="30" fill="#E9DDC8"/><line x1="0" y1="270" x2="760" y2="270" stroke="#B9A892" stroke-width="2"/>
+  <line x1="120" y1="110" x2="628" y2="110" stroke="#A86CE2" stroke-width="3"/>
+  <text x="470" y="104" text-anchor="middle" font-size="12" fill="#7A4FB0">天花板</text>
+  <rect x="112" y="110" width="8" height="40" fill="#B9A892"/><rect x="112" y="150" width="8" height="45" fill="#BFE0F5"/><rect x="112" y="195" width="8" height="75" fill="none" stroke="#B9A892" stroke-width="2" stroke-dasharray="4 3"/>
+  <text x="128" y="262" font-size="11.5" fill="#776656">下沿墙</text>
+  <rect x="620" y="110" width="8" height="60" fill="#B9A892"/>
+  <text x="652" y="262" font-size="11.5" fill="#776656">门口 → 走廊</text>
+  <g fill="#D9CFC2" opacity=".6"><rect x="690" y="180" width="14" height="40"/><rect x="716" y="190" width="10" height="30"/><rect x="736" y="196" width="8" height="24"/></g>
+  <defs><clipPath id="roomClip"><rect x="120" y="110" width="500" height="160"/></clipPath></defs>
+  <path d="M258 190L620 -88L620 470Z" fill="#2A9E86" opacity=".1" clip-path="url(#roomClip)"/>
+  <g stroke="#2A9E86" stroke-width="1.3" opacity=".7"><path d="M258 190L362 110M258 190L362 270"/></g>
+  <rect x="360" y="235" width="70" height="10" rx="2" fill="#C9B595"/><path d="M366 245v25M424 245v25" stroke="#A8936F" stroke-width="5"/>
+  <g transform="translate(250 270)"><rect x="-11" y="-74" width="22" height="66" rx="8" fill="#2C241E"/><circle cy="-80" r="10" fill="#2C241E"/></g>
+  <rect x="252" y="183" width="14" height="10" rx="2" fill="#2A9E86"/>
+  <g transform="translate(520 270)"><rect x="-30" y="-100" width="60" height="100" rx="24" fill="#C98B5B" stroke="#2C241E" stroke-width="2"/><circle cx="-10" cy="-72" r="4" fill="#2C241E"/><circle cx="10" cy="-72" r="4" fill="#2C241E"/></g>
+  <g id="hsG"></g>
+</svg></div>
+<div class="ctl mt" id="hchips" style="margin-bottom:0"><span style="color:var(--muted)">非空间项：</span></div>
+</div>
+<div class="sub" id="s6-2" data-t="检查清单">
+<h3>检查清单 <span class="seg" id="pSeg"><button type="button" data-f="all" class="on">全部</button><button type="button" data-f="p0">P0</button><button type="button" data-f="p1">P1</button><button type="button" data-f="p2">P2</button></span></h3>
+<div class="card">
+<table id="chk">
+<tr><th>#</th><th>类别</th><th>检查点</th><th>怎么测</th><th class="c">级别</th></tr>
+</table>
+<p class="note"><span class="tag p0">P0</span> 阻断测试 / 需大面积改资源 · <span class="tag p1">P1</span> 明显穿帮可局部修 · <span class="tag p2">P2</span> 小瑕疵。以实测为准。</p>
+</div>
+</div>
+</section>
+
+<!-- ============ 07 ============ -->
+<section id="s7" data-t="有趣度测评">
+<h2><em>07</em>有趣度测评 <span>和俯视基线做 A / B</span></h2>
+<div class="sub" id="s7-1" data-t="A/B 流程">
+<h3>A / B 流程 <small>A = <code>ab.fp.Enable 0</code> 俯视直接拍 · B = <code>ab.fp.Enable 1</code></small></h3>
+<div class="fig"><svg viewBox="0 0 760 180" role="img" aria-label="A/B 测评流程">
+  <defs><marker id="arA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#776656"/></marker></defs>
+  <rect width="760" height="180" fill="#FBF6EC"/>
+  <rect x="14" y="70" width="100" height="44" rx="12" fill="#2C241E"/><text x="64" y="89" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">6~8 人</text><text x="64" y="106" text-anchor="middle" font-size="11" fill="#FFE27A">≥2 人没看过方案</text>
+  <g font-size="11.5" fill="#776656"><text x="150" y="17">组 1 · 先 A 后 B</text><text x="150" y="173">组 2 · 先 B 后 A</text></g>
+  <g text-anchor="middle">
+    <rect x="150" y="24" width="130" height="44" rx="10" fill="#E4ECFB" stroke="#3D8FF0" stroke-width="1.5"/><text x="215" y="43" font-size="13" font-weight="700" fill="#2D4E8F">A 俯视基线</text><text x="215" y="60" font-size="11">抓 C1 · B1 · B2</text>
+    <rect x="310" y="24" width="130" height="44" rx="10" fill="#DDF1EA" stroke="#2A9E86" stroke-width="1.5"/><text x="375" y="43" font-size="13" font-weight="700" fill="#1F6F5E">B 第一人称</text><text x="375" y="60" font-size="11">抓 C1 · B1 · B2</text>
+    <rect x="150" y="112" width="130" height="44" rx="10" fill="#DDF1EA" stroke="#2A9E86" stroke-width="1.5"/><text x="215" y="131" font-size="13" font-weight="700" fill="#1F6F5E">B 第一人称</text><text x="215" y="148" font-size="11">抓 C1 · B1 · B2</text>
+    <rect x="310" y="112" width="130" height="44" rx="10" fill="#E4ECFB" stroke="#3D8FF0" stroke-width="1.5"/><text x="375" y="131" font-size="13" font-weight="700" fill="#2D4E8F">A 俯视基线</text><text x="375" y="148" font-size="11">抓 C1 · B1 · B2</text>
+    <rect x="480" y="68" width="120" height="44" rx="10" fill="#FFE9C7" stroke="#D8941A" stroke-width="1.5"/><text x="540" y="87" font-size="13" font-weight="700" fill="#8A5A08">每轮立刻打分</text><text x="540" y="104" font-size="11">1~5 · 不讨论</text>
+    <rect x="630" y="68" width="116" height="44" rx="10" fill="#fff" stroke="#2C241E" stroke-width="1.5"/><text x="688" y="87" font-size="13" font-weight="700">汇总对比</text><text x="688" y="104" font-size="11" fill="#776656">→ 7.4 判定</text>
+  </g>
+  <g stroke="#776656" stroke-width="1.6" fill="none" marker-end="url(#arA)"><path d="M114 86L148 50"/><path d="M114 98L148 134"/><path d="M280 46H308"/><path d="M280 134H308"/><path d="M440 46L478 82"/><path d="M440 134L478 98"/><path d="M600 90H628"/></g>
+</svg></div>
+</div>
+<div class="sub" id="s7-2" data-t="打分维度">
+<h3>打分维度 <small>1~5 分</small></h3>
+<div class="dims">
+  <div style="--c:var(--gold)"><i>1</i><b>紧张期待</b><span>快门到揭晓，悬不悬</span></div>
+  <div style="--c:var(--mint)"><i>2</i><b>抓到爽感</b><span>抓到那一下爽不爽</span></div>
+  <div style="--c:var(--blue)"><i>3</i><b>操作顺手</b><span>找怪、对准顺不顺</span></div>
+  <div style="--c:var(--red)"><i>4</i><b>眩晕</b><span>越高越晕</span></div>
+  <div style="--c:var(--purple)"><i>5</i><b>想再拍</b><span>还想再抓一只吗</span></div>
+</div>
+</div>
+<div class="grid g2 mt">
+<div class="sub card" id="s7-3" data-t="埋点" style="margin-top:0">
+<h3>埋点</h3>
+<table>
+<tr><th>事件</th><th>字段</th><th>看什么</th></tr>
+<tr><td><code>fp_enter</code> <code>fp_exit</code></td><td>房间 · 退出原因</td><td>举机时长、被打断比例</td></tr>
+<tr><td><code>fp_shutter</code></td><td>距离 · 框色 · 耗时</td><td>找怪难度、红框误按</td></tr>
+<tr><td><code>fp_hit_in_aim</code></td><td>伤害方向</td><td>举机是否太危险</td></tr>
+<tr><td><code>fp_perf</code></td><td>每 5s 帧率 / DC</td><td>对比俯视同位置</td></tr>
+</table></div>
+<div class="sub card" id="s7-4" data-t="结论判定" style="margin-top:0">
+<h3>结论判定</h3>
+<div class="fig"><svg viewBox="0 0 400 260" role="img" aria-label="Go/改/No-Go 判定区域图">
+  <rect width="400" height="260" fill="#fff"/>
+  <rect x="50" y="20" width="330" height="96" fill="#F9DCD6"/>
+  <rect x="50" y="116" width="330" height="48" fill="#FFF1D6"/>
+  <rect x="50" y="164" width="165" height="48" fill="#EFE5D3"/>
+  <rect x="215" y="164" width="165" height="48" fill="#DDF1EA"/>
+  <g stroke="#776656" stroke-dasharray="4 3"><path d="M215 20V212"/><path d="M50 116H380M50 164H380"/></g>
+  <g text-anchor="middle" font-weight="700"><text x="215" y="72" font-size="15" fill="#9A2F1F">No-Go · 不做</text><text x="215" y="145" font-size="12.5" fill="#8A5A08">调 FOV / 移速后复测</text><text x="132" y="193" font-size="13.5" fill="#776656">改 · 回俯视</text><text x="297" y="193" font-size="13.5" fill="#1F6F5E">Go · 做</text></g>
+  <line x1="50" y1="212" x2="380" y2="212" stroke="#2C241E"/><line x1="50" y1="20" x2="50" y2="212" stroke="#2C241E"/>
+  <g font-size="11" fill="#776656" text-anchor="middle"><text x="50" y="228">−1</text><text x="160" y="228">0</text><text x="215" y="228">+0.5</text><text x="270" y="228">+1</text><text x="380" y="228">+2</text></g>
+  <g font-size="11" fill="#776656" text-anchor="end"><text x="44" y="24">5</text><text x="44" y="120">3</text><text x="44" y="168">2</text><text x="44" y="215">1</text></g>
+  <text x="215" y="250" text-anchor="middle" font-size="11.5">B − A（爽感、想再拍 均值差）</text>
+  <text x="8" y="14" font-size="11.5">眩晕</text>
+</svg></div>
+<p class="note">另：P0 异常需大面积补场景 / 怪物资源 → 直接 No-Go。Go → V0.5 接概率、刮刮卡、正式资源。</p>
+</div>
+</div>
+</section>
+
+<!-- ============ 08 ============ -->
+<section id="s8" data-t="Debug 开关">
+<h2><em>08</em>Debug 开关 <span>不改包就能调 · 名字为建议，程序改后回填</span></h2>
+<div class="grid g2">
+<div class="sub card" id="s8-1" data-t="镜头与操作" style="margin-top:0">
+<h3>镜头与操作</h3>
+<table>
+<tr><th>CVar</th><th>默认</th><th>作用</th></tr>
+<tr><td><code>ab.fp.FOV</code></td><td>75</td><td>视场角</td></tr>
+<tr><td><code>ab.fp.EyeOffset</code></td><td>−10</td><td>眼高偏移 cm</td></tr>
+<tr><td><code>ab.fp.PitchMin/Max</code></td><td>−60 / 60</td><td>俯仰限制</td></tr>
+<tr><td><code>ab.fp.BlendIn/Out</code></td><td>0.25 / 0.20</td><td>过渡时长 s</td></tr>
+<tr><td><code>ab.fp.NearClip</code></td><td>5</td><td>近裁剪 cm</td></tr>
+<tr><td><code>ab.fp.LookSens</code></td><td>0.15</td><td>拖动灵敏度 °/px</td></tr>
+<tr><td><code>ab.fp.MoveScale</code></td><td>0.6</td><td>举机移速倍率</td></tr>
+<tr><td><code>ab.fp.ShowWalls</code></td><td>1</td><td>0 = 下沿墙保持隐藏</td></tr>
+</table></div>
+<div class="sub card" id="s8-2" data-t="抓怪与调试" style="margin-top:0">
+<h3>抓怪与调试</h3>
+<table>
+<tr><th>CVar / GM</th><th>默认</th><th>作用</th></tr>
+<tr><td><code>ab.fp.Enable</code></td><td>1</td><td>0 = 俯视基线（A 组）</td></tr>
+<tr><td><code>ab.fp.Range</code></td><td>600</td><td>锁定射程 cm</td></tr>
+<tr><td><code>ab.fp.ForceResult</code></td><td>0</td><td>0 随机 · 1 成功 · 2 失败</td></tr>
+<tr><td><code>ab.fp.CaptureFX</code></td><td>1</td><td>1 = T1 · 2 = T2</td></tr>
+<tr><td><code>ab.fp.DrawDebug</code></td><td>0</td><td>画框判定、射线、射程球</td></tr>
+<tr><td>GM</td><td>—</td><td>刷怪 · 冻结 AI · 补相纸 · 带坐标截图</td></tr>
+</table></div>
+</div>
+</section>
+
+<!-- ============ 09 ============ -->
+<section id="s9" data-t="开发任务">
+<h2><em>09</em>开发任务</h2>
+<div class="sub" id="s9-1" data-t="分工 × 阶段">
+<h3>分工 × 阶段 <small><span class="tag p0">P0</span> 原型必需</small></h3>
+<div class="card">
+<table class="mx">
+<tr><th></th><th class="ph" style="background:#776656">① 搭原型</th><th class="ph" style="background:#3D8FF0">② 3C 自测</th><th class="ph" style="background:#E4503F">③ 异常排查</th><th class="ph" style="background:#2A9E86">④ A/B 测评</th><th class="ph" style="background:#2C241E">⑤ 评审</th></tr>
+<tr><th>程序</th><td style="--c:var(--blue)"><span class="tk">镜头模式 + 过渡 <span class="tag p0">P0</span></span><span class="tk">输入切换 <span class="tag p0">P0</span></span><span class="tk">锁定 + 快门 RPC <span class="tag p0">P0</span></span><span class="tk">T1 抓怪 + GM <span class="tag p0">P0</span></span><span class="tk">CVar · 埋点</span></td><td style="--c:var(--blue)"><span class="tk">修切换 / 复原问题</span></td><td style="--c:var(--blue)"><span class="tk">定位 · 性能对比</span></td><td style="--c:var(--blue)"><span class="tk">导出埋点</span></td><td style="--c:var(--blue)"><span class="tk">技术成本</span></td></tr>
+<tr><th>美术 / 动作</th><td style="--c:var(--gold)"><span class="tk">手 + 相机灰模 <span class="tag p0">P0</span></span><span class="tk">第三人称举机姿势 <span class="tag p1">P1</span></span></td><td></td><td style="--c:var(--gold)"><span class="tk">近景精度结论</span></td><td style="--c:var(--gold)"><span class="tk">T2 相纸三晃 <span class="tag p1">P1</span></span></td><td style="--c:var(--gold)"><span class="tk">资源成本</span></td></tr>
+<tr><th>UI</th><td style="--c:var(--mint)"><span class="tk">取景框 · 准星 · 框色 <span class="tag p0">P0</span></span><span class="tk">收起 · 隐藏栏位 <span class="tag p0">P0</span></span><span class="tk">受击红边</span></td><td style="--c:var(--mint)"><span class="tk">触控冲突自测</span></td><td></td><td></td><td></td></tr>
+<tr><th>关卡</th><td style="--c:var(--purple)"><span class="tk">指定 3 间房 <span class="tag p0">P0</span></span></td><td></td><td style="--c:var(--purple)"><span class="tk">标注 / 补漏</span></td><td></td><td></td></tr>
+<tr><th>QA</th><td></td><td style="--c:var(--red)"><span class="tk">进出 20 次</span></td><td style="--c:var(--red)"><span class="tk">跑 §06 清单 <span class="tag p0">P0</span></span></td><td style="--c:var(--red)"><span class="tk">打分表</span></td><td style="--c:var(--red)"><span class="tk">汇总报告</span></td></tr>
+<tr><th>策划</th><td></td><td></td><td></td><td style="--c:var(--ink)"><span class="tk">组织测评</span></td><td style="--c:var(--ink)"><span class="tk">Go / 改 / No-Go</span></td></tr>
+</table></div>
+</div>
+<div class="sub" id="s9-2" data-t="测试产出">
+<h3>测试产出</h3>
+<div class="card"><div class="outs"><span>① 异常清单表（截图 + 位置 + 级别 + 解法）</span><span>② 埋点数据</span><span>③ A/B 打分表</span><b>→</b><span class="end">一次评审会：Go / 改 / No-Go</span></div></div>
+</div>
+</section>
+
+<!-- ============ 10 ============ -->
+<section id="s10" data-t="待确认">
+<h2><em>10</em>待确认 <span>先按右列做，测完再定</span></h2>
+<div class="card">
+<table>
+<tr><th>#</th><th>问题</th><th>当前假设</th></tr>
+<tr><td>1</td><td>举机用攻击键，还是单独按钮？</td><td>攻击键（装备相机时变「举机」）</td></tr>
+<tr><td>2</td><td>举机时能不能跳？</td><td>能，方便测天花板</td></tr>
+<tr><td>3</td><td>抓到后留在第一人称还是自动退出？</td><td>留在第一人称，方便连拍</td></tr>
+<tr><td>4</td><td>移速 ×0.6 合适吗？</td><td>先 0.6，测试中调</td></tr>
+<tr><td>5</td><td>举机中跨房间怎么处理？</td><td>不切机位，退出时以新房间为准</td></tr>
+<tr><td>6</td><td>要不要辅助瞄准（吸附）？</td><td>本次不做，看「操作顺手」分数</td></tr>
+<tr><td>7</td><td>PC 编辑器数据算不算数？</td><td>打分以手机为准，PC 只排查</td></tr>
+<tr><td>8</td><td>过渡中镜头穿过天花板（见 3.1「穿顶」）要不要处理？</td><td>先不处理，排查时慢放观察；露馅再加 0.1s 遮罩</td></tr>
+</table></div>
+</section>
+</main></div>
+<script>
+const $=id=>document.getElementById(id);
+/* ---------- 多级目录 ---------- */
+(function(){
+const toc=$('toc'),secs=[...document.querySelectorAll('main section[data-t]')],T=[];
+secs.forEach((s,i)=>{
+  const n=i+1,g=document.createElement('div');g.className='grp';
+  const a=document.createElement('a');a.className='l1';a.href='#'+s.id;a.innerHTML='<em>'+String(n).padStart(2,'0')+'</em>'+s.dataset.t;g.append(a);T.push({el:s,g,a});
+  const subs=[...s.querySelectorAll('.sub[data-t]')];
+  if(subs.length){const box=document.createElement('div');box.className='subs';
+    subs.forEach((u,j)=>{const b=document.createElement('a');b.className='l2';b.href='#'+u.id;b.textContent=n+'.'+(j+1)+' '+u.dataset.t;box.append(b);T.push({el:u,g,a:b});
+      const h=u.querySelector('h3');if(h)h.insertAdjacentHTML('afterbegin','<em>'+n+'.'+(j+1)+'</em>')});
+    g.append(box)}
+  toc.append(g)});
+function spy(){let c=T[0];T.forEach(t=>{if(t.el.getBoundingClientRect().top<150)c=t});
+  toc.querySelectorAll('a').forEach(x=>x.classList.remove('on','cur'));
+  toc.querySelectorAll('.grp').forEach(g=>g.classList.toggle('open',g===c.g));
+  c.g.querySelector('.l1').classList.add('cur');if(c.a.classList.contains('l2'))c.a.classList.add('on')}
+addEventListener('scroll',spy,{passive:true});spy();
+})();
+/* ---------- 3.1 镜头过渡 ---------- */
+(function(){
+const P={x:562,y:294},S=.25,R=Math.PI/180,CEIL=250;
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+const st=t=>{const e=ease(t),arm=1700*(1-e),pitch=-40+30*e,fov=44+31*e,a=-pitch*R;return{e,arm,pitch,fov,a,x:P.x-Math.cos(a)*arm*S,y:P.y-Math.sin(a)*arm*S}};
+const mix=(c1,c2,k)=>{const h=c=>[1,3,5].map(i=>parseInt(c.substr(i,2),16));const A=h(c1),B=h(c2);return'rgb('+A.map((v,i)=>Math.round(v+(B[i]-v)*k)).join(',')+')'};
+let pts=[],cross=null,pr=null;
+for(let i=0;i<=80;i++){const s=st(i/80);pts.push(s.x.toFixed(1)+','+s.y.toFixed(1));if(pr&&pr.y<CEIL&&s.y>=CEIL&&!cross){const k=(CEIL-pr.y)/(s.y-pr.y);cross={x:pr.x+(s.x-pr.x)*k}}pr=s}
+$('camPath').setAttribute('points',pts.join(' '));
+if(cross)$('crossX').setAttribute('transform','translate('+cross.x.toFixed(1)+' '+CEIL+')');
+let cur=0,dir=1,raf;const sl=$('cT');
+function draw(t){cur=t;const s=st(t),h=s.fov/2*R,L=900,col=mix('#3D8FF0','#2A9E86',s.e);
+  const p1=[s.x+Math.cos(s.a-h)*L,s.y+Math.sin(s.a-h)*L],p2=[s.x+Math.cos(s.a+h)*L,s.y+Math.sin(s.a+h)*L];
+  const fr=$('camFr');fr.setAttribute('points',s.x+','+s.y+' '+p1+' '+p2);fr.setAttribute('fill',col);
+  [['camE1',p1],['camE2',p2]].forEach(([id,p])=>{const l=$(id);l.setAttribute('x1',s.x);l.setAttribute('y1',s.y);l.setAttribute('x2',p[0]);l.setAttribute('y2',p[1]);l.setAttribute('stroke',col)});
+  const arm=$('camArm');arm.setAttribute('x1',s.x);arm.setAttribute('y1',s.y);arm.setAttribute('x2',P.x);arm.setAttribute('y2',P.y);arm.setAttribute('opacity',s.arm>5?1:0);
+  $('camG').setAttribute('transform','translate('+s.x.toFixed(1)+' '+s.y.toFixed(1)+') rotate('+(s.a/R).toFixed(1)+') scale('+(1-.45*s.e).toFixed(2)+')');
+  $('camB').setAttribute('fill',col);$('camL').setAttribute('fill',col);
+  $('insTD').setAttribute('opacity',(1-s.e).toFixed(2));$('insFP').setAttribute('opacity',s.e.toFixed(2));
+  $('vArm').textContent=Math.round(s.arm);$('bArm').style.width=(s.arm/1700*100)+'%';
+  $('vPit').textContent=(s.pitch<0?'−':'')+Math.abs(s.pitch).toFixed(0)+'°';$('bPit').style.width=((s.pitch+60)/120*100)+'%';
+  $('vFov').textContent=s.fov.toFixed(0);$('bFov').style.width=((s.fov-30)/60*100)+'%';
+  const mid=t>0&&t<1;
+  $('cState').textContent=t<=0?'① 俯视':t>=1?'③ 第一人称取景':(dir>0?'② 进入过渡':'⑤ 退出过渡');
+  const set=(id,on,txt)=>{const e=$(id);e.className='pill '+(on?'on':'off');e.textContent=txt};
+  set('opMove',1,'移动 ✓');
+  set('opLook',t>=1,t>=1?'转镜头 ✓':(mid?'转镜头 锁定':'转镜头 固定'));
+  set('opShot',t>=1,t>=1?'快门 ✓':(mid?'快门 锁定':'快门 先举机'));
+  $('cWarn').textContent=mid&&s.y<CEIL?'注意：镜头在天花板上方 → 过渡中可能看到房间外 / 顶面':'';
+}
+function go(to,ms){cancelAnimationFrame(raf);const from=cur,t0=performance.now(),d=Math.abs(to-from)*ms;dir=to>from?1:-1;
+  (function f(now){const k=d?Math.min(1,(now-t0)/d):1,t=from+(to-from)*k;draw(t);sl.value=Math.round(t*100);if(k<1)raf=requestAnimationFrame(f)})(t0)}
+$('cIn').onclick=()=>go(1,$('cReal').checked?250:2000);
+$('cOut').onclick=()=>go(0,$('cReal').checked?200:1600);
+sl.oninput=()=>{cancelAnimationFrame(raf);const v=sl.value/100;dir=v>=cur?1:-1;draw(v)};
+draw(0);
+})();
+/* ---------- 3.2 状态机巡游 ---------- */
+(function(){const seq=['st1','st2','st3','st4','st3','st5'];let i=0;
+setInterval(()=>{document.querySelectorAll('#sm .st').forEach(g=>g.classList.remove('hl'));$(seq[i]).classList.add('hl');i=(i+1)%seq.length},1100)})();
+/* ---------- 4.1 HUD 切换 ---------- */
+document.querySelectorAll('#hudSeg button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#hudSeg button').forEach(x=>x.classList.toggle('on',x===b));$('hud').setAttribute('class','mode-'+b.dataset.h)});
+/* ---------- 4.4 锁定演示 ---------- */
+(function(){
+function lk(){const d=+$('lD').value,inF=$('lI').checked,ob=$('lO').checked,boss=$('lB').checked;$('lDv').textContent=d.toFixed(1)+'m';
+  let c='#9A8C7A',t='白框 · 无目标';
+  if(inF){if(d>6){c='#E4503F';t='红框 · 太远 '+d.toFixed(1)+'m > 6m'}else if(ob){c='#E4503F';t='红框 · 被挡住'}else if(boss){c='#E4503F';t='红框 · 首领不可拍'}else{c='#2A9E86';t='绿框 · 可拍 '+d.toFixed(1)+'m'}}
+  $('lF').setAttribute('stroke',c);$('lT').setAttribute('fill',c==='#9A8C7A'?'#776656':c);$('lT').textContent=t;
+  const sc=Math.max(.3,Math.min(2.2,3.6/d));$('lM').setAttribute('transform','translate('+(inF?180:322)+' 150) scale('+sc.toFixed(2)+')');
+  $('lOb').style.display=ob?'':'none';$('lCr').style.display=boss?'':'none'}
+['lD','lI','lO','lB'].forEach(id=>$(id).addEventListener('input',lk));lk();
+})();
+/* ---------- 5.1 抓怪演出 ---------- */
+(function(){
+const X0=120,PX=238.46,LN={1:[1.0,1.6,55,89],2:[1.95,2.55,115,149]};let ok=1,raf;
+document.querySelectorAll('#capSeg button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#capSeg button').forEach(x=>x.classList.toggle('on',x===b));ok=+b.dataset.r});
+const M=$('pvM'),C=$('pvC'),F=$('pvF'),Tx=$('pvT'),Mp=$('pvMp'),ph=$('capPH');
+const ez=k=>k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+function fr(tau,ln){const [r0,r1,y1,y2]=LN[ln];
+  ph.setAttribute('x1',X0+tau*PX);ph.setAttribute('x2',X0+tau*PX);ph.setAttribute('y1',y1-8);ph.setAttribute('y2',y2+8);ph.setAttribute('opacity',1);
+  F.setAttribute('opacity',tau>=.2&&tau<.3?(1-(tau-.2)/.1).toFixed(2):0);
+  let mT='translate(120 140) scale(1.6)',mO=1,cO=0,cT='translate(120 98)',txt='',fill=tau>=.2&&tau<r0?'#C9BFD8':'#A86CE2';
+  if(tau<.2)txt='快门预备 · 校验';else if(tau<.3)txt='咔嚓！';
+  else if(tau<r0){if(ln===1)txt='揭晓中…';else{const n=Math.min(3,Math.floor((tau-.3)/.55)+1),rot=12*Math.sin(2*Math.PI*(tau-.3)/.55);mO=0;cO=1;cT='translate(120 98) rotate('+rot.toFixed(1)+')';txt='相纸晃 '+n+' / 3'}}
+  else{const k=ez(Math.min(1,(tau-r0)/(r1-r0)));
+    if(ok){const x=120+(209-120)*k,y=(ln===1?140:98)+((ln===1?178:172)-(ln===1?140:98))*k,s=1-.88*k;
+      if(ln===1){mT='translate('+x.toFixed(1)+' '+y.toFixed(1)+') scale('+(1.6*s).toFixed(2)+')'}else{mO=0;cO=1;cT='translate('+x.toFixed(1)+' '+y.toFixed(1)+') scale('+s.toFixed(2)+')'}
+      if(k>=1){mO=0;cO=0}txt='抓到了！'}
+    else{const sh=k<1?4*Math.sin(tau*60):0;mT='translate('+(120+sh).toFixed(1)+' 140) scale(1.6)';txt='失败 · 怪物恢复';fill='#A86CE2'}}
+  M.setAttribute('transform',mT);M.setAttribute('opacity',mO);C.setAttribute('transform',cT);C.setAttribute('opacity',cO);Mp.setAttribute('fill',fill);Tx.textContent=txt}
+document.querySelectorAll('[data-cap]').forEach(b=>b.onclick=()=>{cancelAnimationFrame(raf);const ln=+b.dataset.cap,end=LN[ln][1]+.5,t0=performance.now();
+  $('lane1').setAttribute('opacity',ln===1?1:.35);$('lane2').setAttribute('opacity',ln===2?1:.35);
+  (function f(now){const tau=Math.min(end,(now-t0)/1000);fr(Math.min(tau,LN[ln][1]),ln);if(tau<end)raf=requestAnimationFrame(f)})(t0)});
+})();
+/* ---------- 6 异常热区 + 清单 ---------- */
+(function(){
+const D=[
+ [1,'场景','天花板漏天','每间房抬头 +60° 转一圈','p0',380,110],
+ [2,'场景','墙单面 / 外侧缺面','背靠墙转身；门口看隔壁墙外侧','p0',638,140],
+ [3,'场景','下沿墙恢复显示','举机后看身后的墙','p0',116,232],
+ [4,'场景','空气墙 / 摄像机阻挡','贴边、门口、楼梯走一圈 + 跳','p1',624,214],
+ [5,'场景','窗外 / 门外','看窗户、走廊尽头','p1',116,172],
+ [6,'近景','场景物件精度','0.5m / 2m 看课桌、黑板、柜子、门','p1',440,226],
+ [7,'近景','贴物穿模','贴墙、贴课桌、钻桌底','p1',350,252],
+ [8,'近景','怪物模型 / 贴图','每只 0.5 / 2 / 6m 截图，看下巴、底面','p1',562,172],
+ [9,'近景','怪物动画','平视看脚滑、穿地、攻击朝向','p2',520,284],
+ [10,'画面','远景 LOD / 剔除','大空间平视远望：闪烁、空洞','p1',716,166],
+ [11,'角色','自身模型入镜','三角色各进出 5 次：头发、肩膀','p1',228,176],
+ [12,'画面','光照 / 后处理','过曝、阴影缺失、雾 / 暗角错位','p2'],
+ [13,'画面','性能','同位置 俯视 vs 举机：帧率 / DC / 内存','p0'],
+ [14,'角色','他人视角','双开看举机姿势、朝向同步','p2'],
+ [15,'UI','触控冲突','拖镜头经过按钮、摇杆边缘','p1'],
+ [16,'体验','眩晕','举机移动 3 分钟 × FOV 65 / 75 / 90','p0'],
+ [17,'体验','3C 复原','进出 20 次（含中途打断）全复原','p0'],
+ [18,'体验','过渡穿顶','慢放过渡，看是否露房间外','p1']];
+const COL={p0:'#E4503F',p1:'#D8941A',p2:'#3D8FF0'},LV={p0:'P0',p1:'P1',p2:'P2'};
+const tb=$('chk'),g=$('hsG'),chips=$('hchips'),NS='http://www.w3.org/2000/svg';
+D.forEach(([n,c,k,h,p,x,y])=>{
+  const tr=document.createElement('tr');tr.dataset.h=n;tr.dataset.p=p;tr.innerHTML='<td>'+n+'</td><td>'+c+'</td><td><b>'+k+'</b></td><td>'+h+'</td><td class="c"><span class="tag '+p+'">'+LV[p]+'</span></td>';tb.append(tr);
+  if(x!==undefined){const e=document.createElementNS(NS,'g');e.setAttribute('class','hs');e.dataset.h=n;e.dataset.p=p;
+    e.innerHTML='<circle class="pl" cx="'+x+'" cy="'+y+'" r="11" fill="'+COL[p]+'"/><circle class="b" cx="'+x+'" cy="'+y+'" r="11" fill="'+COL[p]+'"/><text x="'+x+'" y="'+(y+4)+'" text-anchor="middle">'+n+'</text>';g.append(e)}
+  else{const b=document.createElement('button');b.type='button';b.className='hchip';b.dataset.h=n;b.dataset.p=p;b.innerHTML='<b>'+n+'</b>'+k;chips.append(b)}});
+let sel=0;
+function pick(n){sel=sel===n?0:n;document.querySelectorAll('[data-h]').forEach(e=>{if(e.closest('#hudSeg'))return;e.classList.toggle('hit',+e.dataset.h===sel)})}
+document.querySelectorAll('.hs,.hchip,#chk tr[data-h]').forEach(e=>e.addEventListener('click',()=>pick(+e.dataset.h)));
+document.querySelectorAll('#pSeg button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#pSeg button').forEach(x=>x.classList.toggle('on',x===b));const f=b.dataset.f;
+  document.querySelectorAll('#chk tr[data-p]').forEach(r=>r.style.display=f==='all'||r.dataset.p===f?'':'none');
+  document.querySelectorAll('.hs,.hchip').forEach(e=>e.classList.toggle('dim',f!=='all'&&e.dataset.p!==f))});
+})();
+</script>
+<style>.hchip.dim{opacity:.3}.cap2{display:flex;gap:14px;align-items:center}@media(max-width:900px){.cap2{flex-direction:column;align-items:stretch}.cap2 .fig{width:100%!important}}</style>
+</body></html>
