@@ -2,7 +2,8 @@ const base = '/abgame-items/';
 const api = base + 'api/reviews/';
 const source = 'https://crimsoncecil.github.io';
 const scoredDocuments = new Set(['medicine-v3', 'medicine-v4']);
-const documents = new Set(['interaction', 'weapon-v9', ...scoredDocuments, 'loot', 'pellet-v3', 'pellet-v4']);
+const artDocuments = new Set(['art-v1']);
+const documents = new Set(['interaction', 'weapon-v9', ...scoredDocuments, 'loot', 'pellet-v3', 'pellet-v4', ...artDocuments]);
 const statuses = new Set(['adopt', 'defer', 'drop']);
 const maxBodySize = 8192;
 
@@ -41,11 +42,14 @@ function write(db, doc, op) {
       VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (id) DO NOTHING`)
       .bind(op.id, r.item_id, r.item_name, r.status, r.comment, '', r.tag || null, new Date().toISOString());
   }
-  if (op.t === 'status' && time(op.at) && (op.status === '' || statuses.has(op.status))) {
+  // Art checklists reuse item_status, keyed by asset ID, with 'done' as their only state.
+  const allowed = artDocuments.has(doc) ? op.status === 'done' : statuses.has(op.status);
+  if (op.t === 'status' && time(op.at) && (op.status === '' || allowed)) {
     return db.prepare(`INSERT INTO item_status VALUES (?, ?, ?, ?)
       ON CONFLICT (doc, item_id) DO UPDATE SET status = excluded.status, updated_at = excluded.updated_at
       WHERE excluded.updated_at >= item_status.updated_at`).bind(doc, op.id, op.status, op.at);
   }
+  if (artDocuments.has(doc)) return null;
   if (op.t === 'add' && op.note && key(op.note.id) && str(op.note.text, 2000) && op.note.text.trim() && time(op.note.at)) {
     return db.prepare(`INSERT INTO item_notes (doc, item_id, id, body, created_at) VALUES (?, ?, ?, ?, ?)
       ON CONFLICT (doc, item_id, id) DO NOTHING`).bind(doc, op.id, op.note.id, op.note.text, op.note.at);

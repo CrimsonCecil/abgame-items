@@ -9,7 +9,7 @@ GitHub Pages 仍存放需求文档（Git 是内容的唯一来源）；Cloudflar
 1. 备份现有 D1 并导出旧评审。不要覆盖或删除旧 Worker、D1 表或 WorkBuddy 项目。现有域名的 `/reviews` 和 `/health` 不切换。
 2. 核对计划导入的历史评审正文可公开；不要把未确认可公开的旧评审放进公开接口的数据集。原始导出留作备份。
 3. 从 `wrangler.jsonc` 复制本地生产配置 `wrangler.production.jsonc`，把 `database_name` 和 `database_id` 改为现有评审 D1 的实际名称与 ID，保留新的 Worker 名称和 `REVIEW_WRITES` 限频绑定。添加 `"routes": [{"pattern":"abgame-review.kccecil.com/abgame-items/*","zone_name":"kccecil.com"}]`。此 [Worker 路由](https://developers.cloudflare.com/workers/configuration/routing/routes/) 只扩展同一域名下的 ABGame 路径，不覆盖现有接口或 PixelHoops。生产配置不要提交。
-4. 进入此目录，用 Node 22+ 执行 `npm ci`、`npm test`。确认目标账户、D1 备份和路由后，运行 `npx wrangler d1 migrations apply REVIEWS --remote -c wrangler.production.jsonc`；新表为 `item_status`、`item_notes`、`item_scores`、`interaction_reviews`。
+4. 进入此目录，用 Node 22+ 执行 `npm ci`、`npm test`。确认目标账户、D1 备份和路由后，运行 `npx wrangler d1 migrations apply REVIEWS --remote -c wrangler.production.jsonc`；新表为 `item_status`、`item_notes`、`item_scores`、`interaction_reviews`。美术资源清单（文档 `art-v1`）复用 `item_status`，以资产 ID 为条目、`done` 为完成状态，不需要新迁移；清单数据 `review/art.js` 读取的 `review/art-data.js` 由美术需求文档生成，不要手改。
 
 ## 评审数据迁移
 
