@@ -360,6 +360,7 @@ small{font-size:var(--s1)}
 <script>(function(){const QN=['','白','绿','蓝','紫','金','红'],QC=['','#B9B2A6','#3FA34D','#2F7BE0','#8E5CC8','#D9A21B','#D8453F'];
 const QR=['','单体 · 纯伤害','单体 + 一个轻效果','2 个 / 一条线，或单体控制','状态 + 连带 / 多段','一大片 + 元素','一大片 + 元素 + 持续 / 全方位'];
 const TQ={1:'白 · 绿',2:'蓝 · 紫',3:'金 · 红'};
+window.ABGameArtIcon=k=>IMG[k];
 const img=(k,cls,alt)=>`<img class="zoom ${cls||''}" src="${IMG[k]}" alt="${alt||''}">`;
 const img0=k=>`<img src="${IMG[k]}" alt="">`;
 const LINES=[
@@ -702,7 +703,7 @@ const packCard=()=>`<div class="g2 pack">${['ruandanqiang','lianpen'].map((k,i)=
 function weaponPage(w){
   const i=W.indexOf(w),prev=W[(i+W.length-1)%W.length],next=W[(i+1)%W.length],L=lineOf(w);
   const same=W.filter(x=>x.t===w.t),mx=Math.max(...W.map(x=>x.dps)),pk=w.k==='ruandanqiang'||w.k==='lianpen';
-  const sub=[...(w.chg.length?[['chg','上轮意见']]:[]),['show','动图'],['fun','效果'],['flow','流程'],['perf','性能'],['mon','克制'],...(pk?[['pack','包装对比']]:[]),['req','制作']];
+  const sub=[...(w.chg.length?[['chg','上轮意见']]:[]),['show','动图'],['fun','效果'],['flow','流程'],['perf','性能'],['mon','克制'],...(pk?[['pack','包装对比']]:[]),['req','制作'],...((window.ABGameArtData&&(window.ABGameArtData.items[w.k]||[]).length)?[['art','🎨 美术与音效']]:[])];
   let no=0;const sec=(id,t,s)=>`<h2 id="${w.k}-${id}"><i class="no">${p2(++no)}</i>${t}${s?`<small>${s}</small>`:''}</h2>`;
   return `<div class="qc q${w.qp}"><header class="wh"><div class="pic">${img(w.k,w.gc?'glow':'',w.n)}</div>
 <div><div class="tags">${qTag(w,'设计品阶 ')}${srcTag(w)}${stTag(w)}${priTag(w)}${pvTag(w)}<span class="src">${L.cat==='m'?'近战':'远程'} · ${L.name}线</span><span class="idx">${p2(i+1)} / ${W.length}</span></div>
@@ -727,7 +728,7 @@ ${sec('mon','克制','克制 = 专属受击反馈 · 占位')}
 ${pk?sec('pack','包装对比','哪个更像散弹枪')+packCard():''}
 ${sec('req','制作需求')}
 <div class="g4">${['程序','美术','动效','音效'].map((t,j)=>`<div class="card req"><i>${t}</i>${w.req[j]}</div>`).join('')}</div>
-<div data-art="${w.k}"></div>
+${(window.ABGameArtData&&(window.ABGameArtData.items[w.k]||[]).length)?sec('art','美术与音效资源','按 模型 / 材质 / 贴图 / 动画 / 特效 / UI / 音效 分组，逐项可写意见')+`<div data-art="${w.k}" data-art-show="#${w.k}/show"></div>`:''}
 <div class="pn"><a href="#${prev.k}">← ${prev.n}</a><a href="#list">武器总览</a><a href="#${next.k}">${next.n} →</a></div></div>`;
 }
 

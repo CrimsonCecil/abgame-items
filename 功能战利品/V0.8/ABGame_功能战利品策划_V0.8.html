@@ -3312,6 +3312,7 @@ window.TOY_BACKUP = [
   const IM = window.IM = p => (window.IMG && window.IMG[p]) || p;
   const icon = id => byId[id] && byId[id].toy ? IM(`img/toy/${byId[id].toy}.webp`) : IM(`img/i-${id}.webp`);
   const toyImg = k => IM(`img/toy/${k}.webp`);
+  window.ABGameArtIcon = id => byId[id] ? icon(id) : '';
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const oriTag = (it, full) => it.origin === 'new' ? '<span class="tag origin new">新做模型</span>' : `<span class="tag origin toy">现有模型${full && it.toyName ? ' · ' + it.toyName : ''}</span>`;
   const qChip = it => it.qAll ? '<span class="qchip" style="--qc:#A8988A"><i></i>两档</span>' : `<span class="qchip" style="--qc:var(--q${it.q})"><i></i>${QN[it.q]}</span>`;
@@ -3670,7 +3671,7 @@ window.TOY_BACKUP = [
     const sceneSpec = Object.assign({ w: 640, h: 280 }, it.scene);
     const hasCombo = combosOf(it.id).length > 0;
     let n = 0; const N = () => String(++n);
-    const sub = [...(it.rec ? [['rec', '评审记录']] : []), ['show', '游戏表现'], ['scn', '使用场景'], ['fun', '有趣在哪'], ['flow', '使用流程'], ...(hasCombo ? [['combo', '组合技']] : []), ['param', '参数'], ['rule', '规则与应对'], ['req', '制作需求']];
+    const sub = [...(it.rec ? [['rec', '评审记录']] : []), ['show', '游戏表现'], ['scn', '使用场景'], ['fun', '有趣在哪'], ['flow', '使用流程'], ...(hasCombo ? [['combo', '组合技']] : []), ['param', '参数'], ['rule', '规则与应对'], ['req', '制作需求'], ...((window.ABGameArtData&&(window.ABGameArtData.items[it.id]||[]).length) ? [['art', '🎨 美术与音效']] : [])];
     return `<div class="page" style="--c:${c}">
       <header class="ihead"><img class="pic" src="${icon(it.id)}" alt="${it.name}道具图标">
         <div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${pillTag(it.pillar)}${qChip(it)}${oriTag(it, true)}${specTag(it)}${shelfChip(it)}<span class="eyebrow">${it.shelf === 'burst' ? '大招候选' : it.shelf ? '备选' : 'ITEM'} ${String(idx + 1).padStart(2, '0')} / ${LST.length}</span></div>
@@ -3712,8 +3713,9 @@ window.TOY_BACKUP = [
 
       <section class="sec">${secH(N(), '制作需求', '', 'req')}
         <div class="grid g3">${Object.entries(it.req).map(([k, v]) => `<div class="card req" style="--c:${REQC[k]}"><h3><i></i>${k}</h3><ul>${v.map(x => `<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>
-        <div data-art="${it.id}"></div>
       </section>
+
+      ${(window.ABGameArtData&&(window.ABGameArtData.items[it.id]||[]).length) ? `<section class="sec">${secH(N(), '美术与音效资源', '按 模型 / 材质 / 贴图 / 动画 / 特效 / UI / 音效 分组，逐项可写意见', 'art')}<div data-art="${it.id}" data-art-show="#${it.id}/show"></div></section>` : ''}
 
       <nav class="pn" aria-label="上一件与下一件"><a class="card" href="#${prev.id}"><img src="${icon(prev.id)}" alt=""><span><small>上一件</small>${prev.name}</span></a><a class="card" href="#${next.id}"><span><small>下一件</small>${next.name}</span><img src="${icon(next.id)}" alt=""></a></nav>
     </div>`;

@@ -44,7 +44,7 @@ test('isolates V0.4 photo-catch reviews from the flat fallback', async () => {
   assert.equal((await app.fetch(req('pellet-v4', { t: 'del', id: 's2', nid: 'fps-1' }), env)).status, 400);
 });
 
-test('tracks shared art asset completion without review verdicts', async () => {
+test('tracks shared art asset completion and per-asset notes without review verdicts', async () => {
   const env = database();
   await post(env, 'art-v1', { t: 'status', id: 'W-MOD-04', status: 'done', at: 10 });
   await post(env, 'art-v1', { t: 'status', id: 'L-UI-01', status: 'done', at: 10 });
@@ -53,9 +53,12 @@ test('tracks shared art asset completion without review verdicts', async () => {
   const snap = await get(env, 'art-v1');
   assert.deepEqual(snap.status.map(r => [r.item_id, r.status]).sort(), [['L-UI-01', ''], ['W-MOD-04', 'done']]);
   assert.deepEqual((await get(env, 'weapon-v9')).status, []);
+  await post(env, 'art-v1', { t: 'add', id: 'L-SFX-09', note: { id: 'n1', text: '铃声再老一点', at: 30 } });
+  assert.deepEqual((await get(env, 'art-v1')).notes.map(r => [r.item_id, r.body]), [['L-SFX-09', '铃声再老一点']]);
+  assert.deepEqual((await get(env, 'weapon-v9')).notes, []);
   for (const op of [
     { t: 'status', id: 'W-MOD-04', status: 'adopt', at: 30 },
-    { t: 'add', id: 'W-MOD-04', note: { id: 'n1', text: '备注', at: 30 } },
+    { t: 'add', id: 'W-MOD-04', note: { id: 'n2', text: '   ', at: 30 } },
     { t: 'score', id: 'W-MOD-04', voter: 'uid', at: 30, fun: 1, clear: 1, cost: 1 }
   ]) assert.equal((await app.fetch(req('art-v1', op), env)).status, 400);
   assert.equal((await app.fetch(req('weapon-v9', { t: 'status', id: 'bat', status: 'done', at: 10 }), env)).status, 400);

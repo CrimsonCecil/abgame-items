@@ -1230,6 +1230,7 @@ window.MED_DROP = [
   const byId = Object.fromEntries(ALL.map(w => [w.id, w]));
   const IM = window.IM = p => (window.IMG && window.IMG[p]) || p;
   const icon = id => IM(`img/toy/${byId[id].toy}.webp`);
+  window.ABGameArtIcon = id => byId[id] ? icon(id) : '';
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const CK = ['heal', 'supply'];
   const AX = [['保命', '#E05A6D'], ['机动', '#2A9E86'], ['易得', '#E7A21E']];
@@ -1612,7 +1613,7 @@ window.MED_DROP = [
     const sceneSpec = Object.assign({ w: 640, h: 280 }, w.scene);
     const hasCombo = !w.dropped && combosOf(w.id).length > 0;
     let n = 0; const N = () => String(++n);
-    const sub = [['show', '动画演示'], ['scn', '使用场景'], ['fun', '设计点'], ['flow', '使用流程'], ...(hasCombo ? [['combo', '搭配']] : []), ['param', '数值'], ['rule', '规则'], ['req', '制作需求']];
+    const sub = [['show', '动画演示'], ['scn', '使用场景'], ['fun', '设计点'], ['flow', '使用流程'], ...(hasCombo ? [['combo', '搭配']] : []), ['param', '数值'], ['rule', '规则'], ['req', '制作需求'], ...((window.ABGameArtData&&(window.ABGameArtData.items[w.id]||[]).length) ? [['art', '🎨 美术与音效']] : [])];
     return `<div class="page" style="--c:${c}">
       ${w.dropped ? `<div class="drop-banner"><div><span class="drop-tag">本轮摒弃归档</span> <b style="margin-left:8px">V0.2 线上评审已标记「摒弃」，本轮不进入开发</b></div><a class="mchip" href="#audit">查看评审台账 →</a></div>` : ''}
       <header class="ihead"><div><img class="pic" src="${icon(w.id)}" alt="${w.name}图标">${w.sketch ? `<p class="picnote">${w.sketch}</p>` : ''}</div>
@@ -1660,8 +1661,9 @@ window.MED_DROP = [
 
       <section class="sec">${secH(N(), '制作需求', '', 'req')}
         <div class="grid g3">${Object.entries(w.req).map(([k, v]) => `<div class="card req" style="--c:${REQC[k] || '#2A9E86'}"><h3><i></i>${k}</h3><ul>${v.map(x => `<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>
-        <div data-art="${w.id}"></div>
       </section>
+
+      ${(window.ABGameArtData&&(window.ABGameArtData.items[w.id]||[]).length) ? `<section class="sec">${secH(N(), '美术与音效资源', '按 模型 / 材质 / 贴图 / 动画 / 特效 / UI / 音效 分组，逐项可写意见', 'art')}<div data-art="${w.id}" data-art-show="#${w.id}/show"></div></section>` : ''}
 
       <nav class="pn" aria-label="上一款与下一款"><a class="card" href="#${prev.id}"><img src="${icon(prev.id)}" alt=""><span><small>上一款</small>${prev.name}</span></a><a class="card" href="#${next.id}"><span><small>下一款</small>${next.name}</span><img src="${icon(next.id)}" alt=""></a></nav>
     </div>`;
