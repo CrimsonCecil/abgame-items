@@ -177,3 +177,15 @@ test('migrates current versions idempotently and preserves legacy interaction da
   assert.equal(Object.hasOwn((await get(env, 'interaction')).records[0], 'reviewer'), false);
   assert.equal((await get(env, 'interaction')).records.length, 1);
 });
+
+test('makes browsers revalidate the shared review scripts', async () => {
+  const upstream = globalThis.fetch;
+  globalThis.fetch = async () => new Response('x', { headers: { 'Cache-Control': 'max-age=14400', 'Set-Cookie': 'a=1' } });
+  try {
+    const script = await app.fetch(new Request(origin + '/abgame-items/review/art.js'), database());
+    assert.equal(script.headers.get('Cache-Control'), 'no-cache');
+    assert.equal(script.headers.get('Set-Cookie'), null);
+    const doc = await app.fetch(new Request(origin + '/abgame-items/index.html'), database());
+    assert.equal(doc.headers.get('Cache-Control'), 'max-age=14400');
+  } finally { globalThis.fetch = upstream; }
+});

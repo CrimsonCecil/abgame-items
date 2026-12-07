@@ -110,6 +110,7 @@ async function page(request, url) {
   const response = await fetch(upstream, { method: request.method, redirect: 'manual' });
   const headers = new Headers(response.headers);
   headers.delete('Set-Cookie');
+  if (url.pathname.startsWith(base + 'review/')) headers.set('Cache-Control', 'no-cache');
   if (headers.has('Location')) {
     const target = new URL(headers.get('Location'), upstream);
     if (target.origin !== source || !target.pathname.startsWith(base)) return new Response(null, { status: 502 });
