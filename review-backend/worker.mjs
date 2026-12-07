@@ -49,6 +49,10 @@ function write(db, doc, op) {
       ON CONFLICT (doc, item_id) DO UPDATE SET status = excluded.status, updated_at = excluded.updated_at
       WHERE excluded.updated_at >= item_status.updated_at`).bind(doc, op.id, op.status, op.at);
   }
+  // Art checklist notes can be withdrawn; the row stays in D1 with deleted = 1.
+  if (op.t === 'rm' && artDocuments.has(doc) && op.note && key(op.note.id)) {
+    return db.prepare('UPDATE item_notes SET deleted = 1 WHERE doc = ? AND item_id = ? AND id = ?').bind(doc, op.id, op.note.id);
+  }
   if (artDocuments.has(doc) && op.t !== 'add') return null;
   if (op.t === 'add' && op.note && key(op.note.id) && str(op.note.text, 2000) && op.note.text.trim() && time(op.note.at)) {
     return db.prepare(`INSERT INTO item_notes (doc, item_id, id, body, created_at) VALUES (?, ?, ?, ?, ?)

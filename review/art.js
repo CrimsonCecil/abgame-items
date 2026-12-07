@@ -6,7 +6,7 @@
   const root = new URL('../', document.currentScript.src);
   const fallbackUrl = () => 'https://abgame-review.kccecil.com' + base +
     (location.pathname.startsWith(root.pathname) ? location.pathname.slice(root.pathname.length) : '') + location.hash;
-  const store = R && R.online ? R.items(D.doc, { done: '已完成' }) : null;
+  const store = R && R.online ? R.items(D.doc, { done: '已完成' }, { removableNotes: true }) : null;
   const onlineUrl = R ? R.onlineUrl : fallbackUrl;
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const done = id => !!store && store.get(id).status === 'done';
@@ -908,7 +908,8 @@
         const labs = []; cells.forEach(c => c.idx.forEach(i => { labs[i] = c.lab; }));
         const sl = specLabs(a);
         a.names.forEach((nm, i) => { const f = LABFIX.find(x => x[0].test(nm)); if (sl) labs[i] = sl[i]; else if (f) labs[i] = f[1] + (/Beat_0/.test(nm) ? ' ' + nm.slice(-1) : ''); });
-        r = { svg: wrap('<rect width="240" height="150" fill="#EFE5D2"/>' + body, 0), steps: [], T: 0, dyn: cells.some(c => c.dyn), dark: false, labs, tile: cells.map(c => c.idx) };
+        r = { svg: wrap('<rect width="240" height="150" fill="#EFE5D2"/>' + body, 0), steps: [], T: 0, dyn: cells.some(c => c.dyn), dark: false, labs, tile: cells.map(c => c.idx),
+          cells: cells.map(c => ({ idx: c.idx, svg: wrap(c.vb[0] === 240 ? c.inner : '<rect width="240" height="150" fill="' + BG(c.dark) + '"/>' + nest(c, 0, 0, 240, 150), c.dark) })) };
       }
     }
     kfFlush();
@@ -985,6 +986,11 @@
 .abr-strip>li>div{border-radius:6px;overflow:hidden;line-height:0}
 .abr-strip>li>p{margin:0;padding:0 3px;display:flex;gap:5px;align-items:baseline;font-size:12px;line-height:1.4;color:inherit}
 .abr-strip>li>p i{flex:none;width:15px;height:15px;border-radius:50%;border:1px solid currentColor;font-style:normal;font-size:10px;line-height:13px;text-align:center;font-weight:700}
+.abr-strip>li{cursor:zoom-in}
+.abr-strip>li:hover>div{box-shadow:0 0 0 2px rgba(231,162,30,.5)}
+.abr-strip>li:focus-visible{outline:2px solid #E7A21E;outline-offset:1px}
+.abr-strip.frozen>li{animation:none!important;cursor:pointer}
+.abr-strip.frozen>li.sel{border-color:#E7541E;background-color:#FFF0E4;color:#2E2620}
 .ablb .abr-strip{justify-content:center}
 .ablb .abr-strip>li{flex-basis:180px;max-width:250px}
 .abr-cap{margin:0;font-size:12px;line-height:1.55;color:#6B5B4B}
@@ -1027,6 +1033,8 @@ p.abr-req{padding:0}
 .abart-cm{grid-column:1/-1;display:grid;gap:6px;margin-top:2px;padding:8px 0 0;border-top:1px dashed #EDE3D2}
 .abart-cm ol{list-style:none;margin:0;padding:0;display:grid;gap:4px}
 .abart-cm ol li{display:flex;gap:8px;align-items:baseline;padding:5px 9px;border-radius:7px;background:#FFF4DE;font-size:13px;line-height:1.55;color:#453A30}
+.abart-del{flex:none;margin-left:auto;font:inherit;font-size:11.5px;line-height:18px;padding:0 8px;border-radius:5px;border:1px solid #E8D5AE;background:#FFFDF8;color:#9A6A3A;cursor:pointer}
+.abart-del:hover{border-color:#E3B5AB;background:#FBE9E5;color:#B23A2B}
 .abart-cm time{flex:none;font:11px/1.6 ui-monospace,Consolas,monospace;color:#B08A4A}
 .abart-cm ol li span{white-space:pre-wrap;word-break:break-word}
 .abart-cmb{font:inherit;font-size:12px;line-height:22px;padding:0 9px;border-radius:6px;border:1px dashed #D9C9AE;background:transparent;color:#8A6A3A;cursor:pointer;white-space:nowrap}
@@ -1047,10 +1055,24 @@ p.abr-req{padding:0}
 .subnav a.abart-nav{background:#3E332A!important;color:#FFF8EE!important;border-color:#3E332A!important}
 .abart-lb{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:rgba(38,32,26,.66);backdrop-filter:blur(2px);padding:20px;overflow:auto}
 .abart-lb[hidden]{display:none}
-.ablb{position:relative;display:grid;gap:10px;width:min(860px,96vw);max-height:94vh;overflow:auto;background:#FFFDF8;border-radius:16px;padding:16px 18px 18px;box-shadow:0 24px 60px rgba(0,0,0,.35);font-size:14px;color:#3E332A}
-.ablb-x{position:absolute;right:10px;top:8px;width:30px;height:30px;border-radius:50%;border:0;background:#F1EADD;color:#5B4E42;font-size:18px;line-height:30px;cursor:pointer}
-.ablb h5{margin:0;padding-right:36px;font-size:17px;line-height:1.4}
-.ablb h5 small{margin-left:8px;font-weight:400;font-size:12px;color:#9A8A79}
+.ablb{display:grid;grid-template-rows:auto minmax(0,1fr);width:min(900px,96vw);max-height:94vh;overflow:hidden;background:#FFFDF8;border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,.35);font-size:14px;color:#3E332A}
+.ablb-hd{display:flex;align-items:center;gap:10px;padding:10px 12px 10px 18px;border-bottom:1px solid #EDE3D2}
+.ablb-hd h5{flex:1;min-width:0;margin:0;font-size:17px;line-height:1.4}
+.ablb-hd h5 small{margin-left:8px;font-weight:400;font-size:12px;color:#9A8A79}
+.ablb-x{flex:none;width:36px;height:36px;border-radius:50%;border:0;background:#3E332A;color:#FFF8EE;font-size:22px;line-height:34px;cursor:pointer}
+.ablb-x:hover,.ablb-x:focus-visible{background:#E7541E;outline:none}
+.ablb-bd{overflow:auto;display:grid;gap:10px;align-content:start;padding:14px 18px 18px}
+.ablb-main{cursor:default}
+.ablb-ctl{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 12px;min-height:28px;font-size:13px;color:#6B5B4B}
+.ablb-ctl button{font:inherit;font-size:13px;font-weight:700;padding:3px 14px;border-radius:99px;border:0;background:#3E332A;color:#FFF8EE;cursor:pointer}
+.ablb-cells{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.ablb-cells figure{margin:0;display:grid;gap:5px;align-content:start}
+.ablb-cells figure>div{border:1px solid #E6DAC6;border-radius:10px;overflow:hidden;line-height:0}
+.ablb-cells figcaption{display:flex;gap:7px;align-items:flex-start;font-size:12.5px;line-height:1.5;color:#6B5B4B}
+.ablb-cells figcaption i{flex:none;width:17px;height:17px;margin-top:1px;border-radius:50%;background:#3E332A;color:#FFF8EE;font-style:normal;font-size:11px;line-height:17px;text-align:center;font-weight:700}
+.ablb-cells figcaption span{display:flex;flex-wrap:wrap;gap:1px 8px;align-items:baseline;min-width:0}
+.ablb-cells code{font:12px/1.5 ui-monospace,Consolas,monospace;color:#3E332A;overflow-wrap:anywhere}
+.ablb-cells em{font-style:normal;color:#8A7C70}
 .ablb-main{border:1px solid #E6DAC6;border-radius:12px;overflow:hidden;line-height:0;max-width:640px;width:100%;justify-self:center}
 .ablb .abr-cap{text-align:center;font-size:13px}
 .ablb-sub{margin:4px 0 0;font-size:12px;font-weight:700;color:#8A7C70;letter-spacing:.04em}
@@ -1069,7 +1091,8 @@ p.abr-req{padding:0}
 .abr-req{font-size:13.5px}
 .abart-fab{right:10px;bottom:10px;padding:8px 12px}
 .abart-top{gap:6px 9px;padding:8px 10px}
-.ablb{padding:12px}}
+.ablb-bd{padding:10px 12px 14px}
+.ablb-hd{padding-left:12px}}
 @keyframes aa-flash{0%,100%{opacity:.25}50%{opacity:1}}
 @keyframes aa-fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @keyframes aa-ring-fill{from{stroke-dashoffset:126}to{stroke-dashoffset:0}}
@@ -1113,13 +1136,11 @@ p.abr-req{padding:0}
     if (!isSeq(pv)) return '';
     const st = pv.steps;
     return '<ol class="abr-strip">' + st.map((s, k) => { const p = s[0], q = k + 1 < st.length ? st[k + 1][0] : 100;
-      return '<li data-at="' + Math.round((p + (q - p) * .62) / 100 * pv.T * 1000) + '" data-t="' + pv.T + '" style="animation:' + stepKf(p, q) + ' ' + pv.T + 's linear infinite"><div>' + pv.svg + '</div><p><i>' + (k + 1) + '</i>' + esc(s[1]) + '</p></li>'; }).join('') + '</ol>';
+      return '<li role="button" tabindex="0" title="点击放大这一帧" data-step="' + k + '" data-at="' + Math.round((p + (q - p) * .62) / 100 * pv.T * 1000) + '" data-t="' + pv.T + '" style="animation:' + stepKf(p, q) + ' ' + pv.T + 's linear infinite"><div>' + pv.svg + '</div><p><i>' + (k + 1) + '</i>' + esc(s[1]) + '</p></li>'; }).join('') + '</ol>';
   }
+  const freezeBox = (box, t, T) => (box && box.getAnimations ? box.getAnimations({ subtree: true }) : []).forEach(an => { try { an.pause(); const d = an.effect.getComputedTiming().duration; an.currentTime = Math.abs(d - T) < 2 ? t : t % d; } catch (e) {} });
   function freezeStills(root) {
-    requestAnimationFrame(() => root.querySelectorAll('.abr-strip>li').forEach(f => {
-      const t = +f.dataset.at, T = +f.dataset.t * 1000, box = f.firstElementChild;
-      (box && box.getAnimations ? box.getAnimations({ subtree: true }) : []).forEach(an => { try { an.pause(); const d = an.effect.getComputedTiming().duration; an.currentTime = Math.abs(d - T) < 2 ? t : t % d; } catch (e) {} });
-    }));
+    requestAnimationFrame(() => root.querySelectorAll('.abr-strip>li').forEach(f => freezeBox(f.firstElementChild, +f.dataset.at, +f.dataset.t * 1000)));
   }
   // 关键参数：从描述里提出来做成标签，扫一眼就能看到时长 / 距离 / 色号
   function thm(a, key) {
@@ -1135,7 +1156,7 @@ p.abr-req{padding:0}
     const px = sp.match(/^\s*(1024|512|2048)\b/); if (px) out.push(['尺寸', px[1] + ' px']);
     if (/循环/.test(sp)) out.push(['播放', '循环']);
     if (/上半身/.test(sp)) out.push(['范围', '上半身']);
-    if (/^Anim_Char|^AM_Char/.test(a.names[0])) out.push(['数量', '每个角色一套']);
+    if (/^Anim_Char|^AM_Char/.test(a.names[0])) out.push(['数量', '三角色共用一套']);
     if (/^M(I)?_Prop/.test(a.names[0])) {
       const m = (D.items[key] || []).map(id => D.assets[id]).filter(x => x.names.some(n => /^S[KM]_/.test(n)))[0];
       if (m) out.push(['用于', m.names.find(n => /^S[KM]_/.test(n))]);
@@ -1157,7 +1178,7 @@ p.abr-req{padding:0}
     const mode = store.mode(), n = store.pendingCount();
     if (mode === 'error') return '<p class="abart-tip err">' + esc(store.lastError()) + (n ? '（' + n + ' 项待同步，恢复连接后自动提交）' : '') + '</p>';
     if (mode === 'init') return '<p class="abart-tip ro">正在读取完成状态…</p>';
-    return '<p class="abart-tip">勾选「已完成」= 标记完成；「写意见」= 给这一项留言。两者都实时上云、所有人可见' + (n ? '（' + n + ' 项同步中）' : '') + '。同一资产挂在多个道具下时，任一处的勾选和意见都会同步显示。</p>';
+    return '<p class="abart-tip">勾选「已完成」= 标记完成；「写意见」= 给这一项留言，写错了可以删除。两者都实时上云、所有人可见' + (n ? '（' + n + ' 项同步中）' : '') + '。同一资产挂在多个道具下时，任一处的勾选和意见都会同步显示。</p>';
   }
 
   function row(id, key) {
@@ -1184,7 +1205,7 @@ p.abr-req{padding:0}
   }
 
   /* ---------- 逐资产意见：写入即上云（art-v1 的 notes），所有人共享 ---------- */
-  const drafts = new Map(), opened = new Set();
+  const drafts = new Map(), opened = new Set(), canDel = !!store && store.canRemoveNotes === true;
   const fmt = at => { const d = new Date(at), p = n => String(n).padStart(2, '0'); return p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); };
   function cmBtn(id, nn) {
     if (!store) return '';
@@ -1195,7 +1216,7 @@ p.abr-req{padding:0}
     const notes = (store.get(id).notes || []).slice().sort((x, y) => x.at - y.at);
     const open = opened.has(id);
     if (!notes.length && !open) return '';
-    const list = notes.length ? '<ol>' + notes.map(n => '<li><time>' + fmt(n.at) + '</time><span>' + esc(n.text) + '</span></li>').join('') + '</ol>' : '';
+    const list = notes.length ? '<ol>' + notes.map(n => '<li><time>' + fmt(n.at) + '</time><span>' + esc(n.text) + '</span>' + (canDel && n.id ? '<button type="button" class="abart-del" data-cm-del="' + esc(n.id) + '" data-cm-item="' + esc(id) + '" title="删除这条意见">删除</button>' : '') + '</li>').join('') + '</ol>' : '';
     const ed = open ? '<div class="abart-ed"><textarea data-cm-ta="' + esc(id) + '" rows="2" maxlength="2000" placeholder="写给美术的意见，所有人可见（Ctrl+Enter 提交）">' + esc(drafts.get(id) || '') + '</textarea>' +
       '<div class="abart-eb"><button type="button" class="go" data-cm-send="' + esc(id) + '">提交意见</button><button type="button" data-cm-close="' + esc(id) + '">取消</button></div></div>' : '';
     return '<div class="abart-cm">' + list + ed + '</div>';
@@ -1233,7 +1254,7 @@ p.abr-req{padding:0}
       (store && nn ? '<span class="abart-n">💬 ' + nn + ' 条意见</span>' : '') + (store ? '<label class="abart-f"><input type="checkbox" class="abart-todo"' + (todo ? ' checked' : '') + '> 只看未完成</label>' : '') +
       (show ? '<a class="abart-show"' + (store ? '' : ' style="margin-left:auto"') + ' href="' + esc(show) + '">↑ 对照道具动图</a>' : '') + '</div>' +
       tip(el) +
-      '<div class="abart-how"><span><i class="lt"></i>浅色底：动作 / 模型，主体就是要做的</span><span><i class="dk"></i>深色底：特效，灰色剪影只是参照，亮色部分才是要做的</span><span><i class="st">1</i>右侧分解帧：动画播到哪一步，哪一格亮起</span><span>点图放大</span></div>' +
+      '<div class="abart-how"><span><i class="lt"></i>浅色底：动作 / 模型，主体就是要做的</span><span><i class="dk"></i>深色底：特效，灰色剪影只是参照，亮色部分才是要做的</span><span><i class="st">1</i>右侧分解帧：动画播到哪一步，哪一格亮起</span><span>动图和每一帧都能点开放大，点 × 返回</span></div>' +
       tabs + groups +
       '<p class="abart-note">示意图按资产描述绘制，为了看清动作统一放慢播放，只表达「做什么动作、出现在哪、先后顺序」，不代表最终美术效果；时长、距离以右侧标签和文字为准。</p>' +
       '<p class="abart-source">来源：' + esc(D.source) + '（' + esc(D.date) + '）。ID、命名与目录以该文档为准。</p></div>';
@@ -1255,8 +1276,12 @@ p.abr-req{padding:0}
     el.addEventListener('click', e => {
       const b = e.target.closest('.abart-tabs>button[data-tab]');
       if (b && el.contains(b)) { el.dataset.tab = b.dataset.tab; render(el); return; }
+      const sf = e.target.closest('.abr-strip>li');
+      if (sf) { const r = sf.closest('.abr'), f = r && r.querySelector('.abr-fig'); if (f) openLb(f.dataset.pv, +sf.dataset.step); return; }
       const p = e.target.closest('.abr-fig');
       if (p) { openLb(p.dataset.pv); return; }
+      const d = e.target.closest('[data-cm-del]');
+      if (d) { if (canDel && window.confirm('删除这条意见？删除后所有人都看不到。')) store.removeNote(d.dataset.cmItem, d.dataset.cmDel); return; }
       const cp = e.target.closest('[data-copy]');
       if (cp) { const done1 = () => { cp.classList.add('done'); cp.title = '已复制'; setTimeout(() => { cp.classList.remove('done'); cp.title = '点击复制文件名'; }, 1200); }; try { navigator.clipboard.writeText(cp.dataset.copy).then(done1, () => {}); } catch (err) {} return; }
       const o = e.target.closest('[data-cm-open]');
@@ -1267,25 +1292,52 @@ p.abr-req{padding:0}
       if (g && store) sendNote(el, g.dataset.cmSend);
     });
     el.addEventListener('input', e => { const id = e.target.dataset && e.target.dataset.cmTa; if (id) drafts.set(id, e.target.value); });
-    el.addEventListener('keydown', e => { const id = e.target.dataset && e.target.dataset.cmTa; if (id && e.key === 'Enter' && (e.ctrlKey || e.metaKey) && store) { e.preventDefault(); sendNote(el, id); } });
+    el.addEventListener('keydown', e => {
+      if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.abr-strip>li')) { e.preventDefault(); e.target.click(); return; }
+      const id = e.target.dataset && e.target.dataset.cmTa; if (id && e.key === 'Enter' && (e.ctrlKey || e.metaKey) && store) { e.preventDefault(); sendNote(el, id); }
+    });
     render(el);
   }
 
-  /* ---------- 点图放大：大图 + 步骤 + 分解帧（把动画定格在每一步） ---------- */
+  /* ---------- 点图放大：大图 + 分解帧。点某一帧 = 大图定格在那一步；× / Esc / 点空白处返回 ---------- */
   const lb = document.createElement('div');
   lb.className = 'abart-lb'; lb.hidden = true;
-  lb.addEventListener('click', e => { if (e.target === lb || e.target.closest('.ablb-x')) lb.hidden = true; });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') lb.hidden = true; });
-  function openLb(ref) {
+  let lbPv = null;
+  const closeLb = () => { lb.hidden = true; lb.innerHTML = ''; lbPv = null; };
+  function lbStep(k) {
+    const main = lb.querySelector('.ablb-main'), strip = lb.querySelector('.abr-strip'), ctl = lb.querySelector('.ablb-ctl');
+    if (!main || !strip || !lbPv) return;
+    const st = lbPv.steps, on = k != null && k >= 0 && k < st.length;
+    main.innerHTML = lbPv.svg;
+    strip.classList.toggle('frozen', on);
+    [...strip.children].forEach((li, i) => li.classList.toggle('sel', on && i === k));
+    if (ctl) ctl.innerHTML = on ? '<span>定格在第 ' + (k + 1) + ' 步：' + esc(st[k][1]) + '</span><button type="button" data-lb-play>▶ 播放全程</button>' : '<span>循环播放中 · 点下面任意一帧可定格放大</span>';
+    if (on) { const li = strip.children[k]; requestAnimationFrame(() => freezeBox(main, +li.dataset.at, +li.dataset.t * 1000)); }
+  }
+  lb.addEventListener('click', e => {
+    if (e.target === lb || e.target.closest('.ablb-x')) { closeLb(); return; }
+    const li = e.target.closest('.abr-strip>li');
+    if (li) { lbStep(+li.dataset.step); return; }
+    if (e.target.closest('[data-lb-play]') || (e.target.closest('.ablb-main') && lb.querySelector('.abr-strip.frozen'))) lbStep(null);
+  });
+  lb.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.abr-strip>li')) { e.preventDefault(); e.target.click(); } });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !lb.hidden) closeLb(); });
+  window.addEventListener('hashchange', () => { if (!lb.hidden) closeLb(); });
+  function openLb(ref, step) {
     const i = ref.indexOf('|'), id = ref.slice(0, i), key = ref.slice(i + 1), a = D.assets[id];
     if (!a) return;
-    const pv = previewOf(id, key);
-    lb.innerHTML = '<div class="ablb"><button type="button" class="ablb-x" aria-label="关闭">×</button><h5>' + esc(titleOf(a, pv)) + '<small>' + esc(id) + ' · ' + esc(D.names[key] || '') + '</small></h5>' +
-      '<div class="ablb-main">' + pv.svg + '</div>' + capHtml(pv) + (isSeq(pv) ? '<p class="ablb-sub">分解帧</p>' + stripHtml(pv) : '') +
-      '<p class="ablb-files">' + a.names.map(esc).join('<br>') + '</p>' + (cleanSpec(a.spec) ? '<p class="ablb-spec">' + esc(cleanSpec(a.spec)) + '</p>' : '') + '</div>';
+    const pv = lbPv = previewOf(id, key), seq = isSeq(pv);
+    const body = pv.cells ? '<div class="ablb-cells">' + pv.cells.map((c, n) => '<figure><div>' + c.svg + '</div><figcaption><i>' + (n + 1) + '</i><span>' + c.idx.map(x => '<code>' + esc(a.names[x]) + '</code>').join('') +
+        (pv.labs[c.idx[0]] ? '<em>' + esc(pv.labs[c.idx[0]]) + '</em>' : '') + '</span></figcaption></figure>').join('') + '</div>'
+      : '<div class="ablb-main">' + pv.svg + '</div>' + capHtml(pv) + (seq ? '<div class="ablb-ctl"></div>' + stripHtml(pv) : '') + '<p class="ablb-files">' + a.names.map(esc).join('<br>') + '</p>';
+    lb.innerHTML = '<div class="ablb" role="dialog" aria-modal="true" aria-label="示意图放大"><div class="ablb-hd"><h5>' + esc(titleOf(a, pv)) + '<small>' + esc(id) + ' · ' + esc(D.names[key] || '') + '</small></h5>' +
+      '<button type="button" class="ablb-x" aria-label="关闭，返回列表" title="返回列表（Esc）">×</button></div>' +
+      '<div class="ablb-bd">' + body + (cleanSpec(a.spec) ? '<p class="ablb-spec">' + esc(cleanSpec(a.spec)) + '</p>' : '') + '</div></div>';
     kfFlush();
     document.body.appendChild(lb); lb.hidden = false;
     freezeStills(lb);
+    if (seq) lbStep(step == null ? null : step);
+    const x = lb.querySelector('.ablb-x'); if (x) x.focus({ preventScroll: true });
   }
 
   /* ---------- 快速跳转：页内目录高亮 + 右下角悬浮按钮 ---------- */

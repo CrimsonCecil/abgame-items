@@ -75,6 +75,7 @@
       const r = rec(op.id, dest);
       if (op.t === 'status' && op.at >= r.at) { r.status = op.status; r.at = op.at; }
       if (op.t === 'add' && !r.notes.some(n => n.id === op.note.id)) r.notes.push(op.note);
+      if (op.t === 'rm') r.notes = r.notes.filter(n => n.id !== op.note.id);
       if (op.t === 'score') {
         r.scores ||= Object.create(null);
         Object.defineProperty(r.scores, op.voter, {
@@ -129,6 +130,11 @@
       commit([{ t: 'add', id, note: { id: uid(), text: text.slice(0, 2000), at: Date.now() } }]);
       return true;
     }
+    function removeNote(id, noteId) {
+      if (!remote || !options.removableNotes || !get(id).notes.some(n => n.id === noteId)) return false;
+      commit([{ t: 'rm', id, note: { id: noteId } }]);
+      return true;
+    }
     const myScore = id => ({ fun: 0, clear: 0, cost: 0, ...get(id).scores?.[voter] });
     function setScore(id, key, value) {
       if (!options.scores || !['fun', 'clear', 'cost'].includes(key)) return;
@@ -178,7 +184,7 @@
       window.addEventListener('online', sync);
     }
     return {
-      ST, get, all: () => state, setStatus, addNote, setScore, myScore, avgScore, importData, sync,
+      ST, get, all: () => state, setStatus, addNote, removeNote, canRemoveNotes: !!(remote && options.removableNotes), setScore, myScore, avgScore, importData, sync,
       setDefaults: value => { defaults = value || {}; },
       mode: () => mode, syncedAt: () => syncedAt, lastError: () => lastError,
       pendingCount: () => pending.length, pendingOnDisk: () => queueOnDisk, onChange: fn => listeners.push(fn)

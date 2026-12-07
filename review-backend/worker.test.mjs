@@ -64,6 +64,27 @@ test('tracks shared art asset completion and per-asset notes without review verd
   assert.equal((await app.fetch(req('weapon-v9', { t: 'status', id: 'bat', status: 'done', at: 10 }), env)).status, 400);
 });
 
+test('withdraws art notes by soft delete and keeps other documents append-only', async () => {
+  const env = database();
+  const note = { t: 'add', id: 'L-SFX-09', note: { id: 'n1', text: '铃声再老一点', at: 30 } };
+  await post(env, 'art-v1', note);
+  await post(env, 'art-v1', { t: 'add', id: 'L-SFX-09', note: { id: 'n2', text: '保留这条', at: 40 } });
+  await post(env, 'art-v1', { t: 'add', id: 'W-MOD-04', note: { id: 'n1', text: '同名不同资产', at: 50 } });
+  await post(env, 'art-v1', { t: 'rm', id: 'L-SFX-09', note: { id: 'n1' } });
+  await post(env, 'art-v1', { t: 'rm', id: 'L-SFX-09', note: { id: 'n1' } });
+  await post(env, 'art-v1', { t: 'rm', id: 'L-SFX-09', note: { id: 'missing' } });
+  assert.deepEqual((await get(env, 'art-v1')).notes.map(r => [r.item_id, r.body]), [['L-SFX-09', '保留这条'], ['W-MOD-04', '同名不同资产']]);
+  assert.deepEqual({ ...env.raw.prepare("SELECT body, deleted FROM item_notes WHERE doc = 'art-v1' AND item_id = 'L-SFX-09' AND id = 'n1'").get() }, { body: '铃声再老一点', deleted: 1 });
+  await post(env, 'art-v1', note);
+  assert.equal((await get(env, 'art-v1')).notes.length, 2);
+  for (const op of [{ t: 'rm', id: 'L-SFX-09' }, { t: 'rm', id: 'L-SFX-09', note: { id: 'bad id' } }]) {
+    assert.equal((await app.fetch(req('art-v1', op), env)).status, 400);
+  }
+  await post(env, 'pellet-v3', { t: 'add', id: 's0', note: { id: 'keep', text: '评审意见', at: 10 } });
+  assert.equal((await app.fetch(req('pellet-v3', { t: 'rm', id: 's0', note: { id: 'keep' } }), env)).status, 400);
+  assert.deepEqual((await get(env, 'pellet-v3')).notes.map(r => r.body), ['评审意见']);
+});
+
 test('rejects cross-origin or invalid writes', async () => {
   const env = database();
   const op = { t: 'status', id: 'bat', at: 10, status: 'adopt' };
