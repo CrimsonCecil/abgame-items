@@ -1146,29 +1146,60 @@ p.abr-req{padding:0}
 .ovo-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:baseline}
 .ovo .tg{display:inline-block;font-size:11px;font-weight:700;line-height:17px;padding:0 7px;border-radius:99px}
 @media (max-width:620px){.ovo-k b{font-size:24px}.ovo input[type=number]{width:80px}.ovo-t td.ovo-bar{display:none}.ovo-t th:nth-child(4):not(:last-child){display:none}}
+
+.ovo-types button{padding:4px 10px}
+.ovo-types .ovo-dot{margin-right:0}
+.ovo-types button.on .ovo-dot{box-shadow:0 0 0 2px rgba(255,255,255,.5)}
+.ovo-i{margin-top:16px}
+.ovo-i>h4{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:0 0 6px;font-size:14.5px;font-weight:700;color:#453A30}
+.ovo-i>h4 a{color:#2A6FB8;text-decoration:none}
+.ovo-i>h4 a:hover{text-decoration:underline}
+.ovo-i>h4 small{font-weight:400;font-size:12px;color:#A9998A}
+.ovo-i>ul{list-style:none;margin:0;padding:0;border:1px solid var(--ab-line);border-radius:12px;background:#FFFDF8;overflow:hidden}
+.ovo-r{display:grid;grid-template-columns:34px minmax(0,1fr) minmax(150px,32%);align-items:center;gap:8px 12px;padding:8px 12px;border-bottom:1px solid #F0E7D6}
+.ovo-r:last-child{border-bottom:0}
+.ovo-r.ok{background:#F5F3EC}
+.ovo-r.ok .ovo-n b{color:#9A8A79;text-decoration:line-through}
+.ovo-c{display:grid;place-items:center;cursor:pointer}
+.ovo-c input{width:18px;height:18px;accent-color:#2A9E86;cursor:pointer}
+.ovo-c input:disabled{cursor:not-allowed}
+.ovo-n{display:flex;flex-wrap:wrap;align-items:center;gap:3px 7px;min-width:0}
+.ovo-n b{font-size:14px;color:#2E2620}
+.ovo-n code{flex-basis:100%;font:11.5px/1.45 ui-monospace,Consolas,monospace;color:#9A8A79;overflow-wrap:anywhere}
+.ovo-n .tg{display:inline-flex;align-items:center;gap:4px}
+.ovo-n .tg .ovo-dot{margin-right:0;width:7px;height:7px}
+.ovo-d{display:flex;align-items:center;gap:8px;min-width:0}
+.ovo-d span{flex:1;height:8px;border-radius:4px;background:#EDE3D2;overflow:hidden;min-width:60px}
+.ovo-d span i{display:block;height:100%;border-radius:4px}
+.ovo-d b{flex:none;min-width:48px;text-align:right;font-size:13px;font-variant-numeric:tabular-nums;color:#453A30}
+.ovo-r.ok .ovo-d b{color:#A9998A}
+.ovo-empty{margin:6px 2px;font-size:12.5px;color:var(--ab-mut)}
+@media (max-width:620px){.ovo-r{grid-template-columns:30px minmax(0,1fr)}.ovo-d{grid-column:2}}
 `;
 
-  /* ================= 美术资产总览：数量 / 工时 / 周期（可调人力，实时重算） ================= */
+  /* ================= 美术资产总览：逐项工期（并行制作）+ 勾选完成，勾选即时影响剩余工时 ================= */
   const OV_DOCS = {
-    W: { n: '武器', c: '#E8643C', path: '武器/V0.9/ABGame_武器策划_V0.9.html' },
+    W: { n: '武器', c: '#E8643C', path: '武器/V0.9/ABGame_武器策划_V0.9.html', review: 'weapon-v9' },
     L: { n: '功能战利品', c: '#E7A21E', path: '功能战利品/V0.8/ABGame_功能战利品策划_V0.8.html' },
     M: { n: '药品', c: '#E05A6D', path: '药品/V0.4/ABGame_药品策划_V0.4.html' }
   };
   const OV_GCOL = { mod: '#C77B3C', mat: '#B59A6B', tex: '#8E8A6A', pani: '#D2693F', ani: '#E7A21E', ico: '#6FA86B', vfx: '#7F6BD6', vfxres: '#A596E0', ui: '#3D8FF0', hit: '#CC5C7C', sfx: '#2A9E86' };
-  // 占位工时（人天 / 单位）。没有团队实际产能数据，按常见中型项目经验给的起点，页面里可逐类修改。
+  // 占位工期（人天 / 单位）。没有团队实际产能数据，按常见做法给的起点，页面里可逐类修改。
   const OV_DAYS = { mod: 3, mat: .5, tex: .4, pani: 2, ani: 1.5, ico: .5, vfx: 2, vfxres: .75, ui: .4, hit: 1.5, sfx: .5 };
   const OV_UNIT = { tex: '每个文件', ui: '每个文件' };
-  const OV_DEF = { art: 1, aud: 1, wd: 5, eff: 80, goal: 12, withQ: true, days: OV_DAYS };
+  const OV_GDEF = ['ani', 'pani', 'vfx', 'hit'];
+  const OV_DEF = { art: 1, aud: 1, wd: 5, eff: 80, goal: 12, withQ: true, onlyAdopt: true, hideDone: false, groups: OV_GDEF, days: OV_DAYS };
   const OV_KEY = 'abgame/art-plan/v1';
   const ovLoad = () => {
     let s = {};
     try { s = JSON.parse(localStorage.getItem(OV_KEY)) || {}; } catch (e) {}
     const num = (v, d, lo, hi) => { v = +v; return isFinite(v) && v >= lo && v <= hi ? v : d; };
     const days = {}; for (const k in OV_DAYS) days[k] = num(s.days && s.days[k], OV_DAYS[k], 0, 60);
-    return { art: num(s.art, OV_DEF.art, 0.5, 50), aud: num(s.aud, OV_DEF.aud, 0.5, 50), wd: num(s.wd, OV_DEF.wd, 1, 7), eff: num(s.eff, OV_DEF.eff, 20, 100), goal: num(s.goal, OV_DEF.goal, 1, 200), withQ: s.withQ !== false, days };
+    const groups = Array.isArray(s.groups) ? s.groups.filter(g => g in OV_DAYS) : OV_GDEF.slice();
+    return { art: num(s.art, OV_DEF.art, 0.5, 50), aud: num(s.aud, OV_DEF.aud, 0.5, 50), wd: num(s.wd, OV_DEF.wd, 1, 7), eff: num(s.eff, OV_DEF.eff, 20, 100), goal: num(s.goal, OV_DEF.goal, 1, 200), withQ: s.withQ !== false, onlyAdopt: s.onlyAdopt !== false, hideDone: s.hideDone === true, groups, days };
   };
   const ovSave = p => { try { localStorage.setItem(OV_KEY, JSON.stringify(p)); } catch (e) {} };
-  const fx = (n, d) => (Math.round(n * Math.pow(10, d == null ? 1 : d)) / Math.pow(10, d == null ? 1 : d)).toString();
+  const fx = (n, d) => { d = d == null ? 1 : d; const m = Math.pow(10, d); return (Math.round(n * m) / m).toString(); };
   // 一个资产要多少人天
   function ovCost(a, g, p) {
     let d = p.days[g] * ((g === 'tex' || g === 'ui') ? a.names.length : 1);
@@ -1181,124 +1212,126 @@ p.abr-req{padding:0}
     if (a.state === '沿用') d = 0;
     return d;
   }
-  function ovCalc(ids, p) {
-    const rows = [];
-    ids.forEach(id => {
-      const a = D.assets[id]; if (!a) return;
-      if (a.state === '待确认' && !p.withQ) return;
-      const g = groupOf(a), fin = done(id);
-      rows.push({ id, a, g, doc: id[0], pri: a.pri, d: ovCost(a, g, p), fin, aud: g === 'sfx', files: a.names.length });
-    });
-    return rows;
-  }
-  const capOf = (p, aud) => (aud ? p.aud : p.art) * p.wd * p.eff / 100;
-  function ovWeeks(rows, p) {
-    const art = rows.filter(r => !r.aud).reduce((s, r) => s + r.d, 0), aud = rows.filter(r => r.aud).reduce((s, r) => s + r.d, 0);
-    const wa = art / capOf(p, false), wu = aud / capOf(p, true);
-    return { art, aud, wa, wu, w: Math.max(wa, wu) };
-  }
-  const fw = w => w <= 0 ? '0' : w < .1 ? '<0.1' : fx(w, 1);
+  const ovRow = (id, p) => { const a = D.assets[id], g = groupOf(a); return { id, a, g, doc: id[0], pri: a.pri, d: ovCost(a, g, p), fin: done(id), aud: g === 'sfx' }; };
+  const dayCap = p => p.wd * p.eff / 100;
   const ovLink = (key, path) => {
     const here = decodeURI(location.pathname).endsWith('/' + path);
     return here ? '#' + key : new URL(path.split('/').map(encodeURIComponent).join('/'), root).href + '#' + key;
   };
+  // 武器评审结论：只读拉取（不开第二份评审队列，避免重复上传）
+  let ovAdopt = null, ovAdoptAt = 0;
+  const ovFetchAdopt = () => {
+    if (!store || document.hidden || Date.now() - ovAdoptAt < 15000) return;
+    ovAdoptAt = Date.now();
+    fetch(base + 'api/reviews/' + OV_DOCS.W.review, { cache: 'no-store', redirect: 'error' }).then(r => r.json()).then(d => {
+      const next = new Set((d.status || []).filter(s => s.status === 'adopt').map(s => s.item_id));
+      if (!ovAdopt || ovAdopt.size !== next.size || [...next].some(k => !ovAdopt.has(k))) { ovAdopt = next; ovMounted.forEach(el => el.isConnected && el._ovUpdate && el._ovUpdate()); }
+    }).catch(() => {});
+  };
+  const ovTitleCache = new Map();
+  function ovTitle(id, key) {
+    const ck = id + '|' + key;
+    if (!ovTitleCache.has(ck)) { let t = ''; try { const pv = previewOf(id, key); t = titleOf(D.assets[id], pv); kfFlush(); } catch (e) { t = D.assets[id].names[0]; } ovTitleCache.set(ck, t); }
+    return ovTitleCache.get(ck);
+  }
 
   const ovMounted = new Set();
   function ovMount(el) {
     if (ovMounted.has(el)) return;
     ovMounted.add(el);
     const p = ovLoad();
-    let scope = (el.dataset.artOv || 'all').toUpperCase() === 'ALL' ? 'all' : (el.dataset.artOv || 'all').toUpperCase();
-    if (scope !== 'all' && !OV_DOCS[scope]) scope = 'all';
+    let scope = String(el.dataset.artOv || 'all').toUpperCase();
+    if (scope !== 'ALL' && !OV_DOCS[scope]) scope = 'ALL';
+    scope = scope === 'ALL' ? 'all' : scope;
     const dayInputs = Object.keys(OV_DAYS).map(g => '<label><span>' + esc(GN[g]) + '<small>' + (OV_UNIT[g] || '每项') + '</small></span><input type="number" min="0" max="60" step="0.1" data-ov-day="' + g + '" value="' + p.days[g] + '"></label>').join('');
+    const ck = (k, t) => '<label class="ck"><input type="checkbox" data-ov="' + k + '"' + (p[k] ? ' checked' : '') + '><span>' + t + '</span></label>';
     el.innerHTML = '<div class="ovo"><div class="ovo-set"><div class="ovo-row">' +
-      '<label><span>美术人数</span><input type="number" min="0.5" max="50" step="0.5" data-ov="art" value="' + p.art + '"></label>' +
+      '<label><span>美术人数<small>并行做不同资产</small></span><input type="number" min="0.5" max="50" step="0.5" data-ov="art" value="' + p.art + '"></label>' +
       '<label><span>音效人数</span><input type="number" min="0.5" max="50" step="0.5" data-ov="aud" value="' + p.aud + '"></label>' +
       '<label><span>每周工作日</span><input type="number" min="1" max="7" step="0.5" data-ov="wd" value="' + p.wd + '"></label>' +
       '<label><span>有效产出比例 %<small>扣掉会议、返工、等评审</small></span><input type="number" min="20" max="100" step="5" data-ov="eff" value="' + p.eff + '"></label>' +
       '<label><span>目标周数<small>算需要几个人</small></span><input type="number" min="1" max="200" step="1" data-ov="goal" value="' + p.goal + '"></label>' +
-      '<label class="ck"><input type="checkbox" data-ov="withQ"' + (p.withQ ? ' checked' : '') + '><span>含「待确认」条目</span></label>' +
+      ck('onlyAdopt', '只算通过评审的武器') + ck('withQ', '含「待确认」条目') + ck('hideDone', '隐藏已完成') +
       '<button type="button" data-ov-reset>恢复默认</button></div>' +
-      '<details><summary>每类资产的预估工时（人天，可逐项改）</summary><div class="ovo-days">' + dayInputs + '</div>' +
-      '<p class="ovo-hint">工时是我按常见做法给的占位值，不是你们的真实产能。改成实际数据后，下面的周数会实时更新。改造 ×0.6，骨骼网格 ×1.6，母材质 ×3，蒙太奇 ×0.35，沿用不计工时。修改保存在本浏览器。</p></details></div>' +
+      '<details><summary>每类资产的单项工期（人天，可逐项改）</summary><div class="ovo-days">' + dayInputs + '</div>' +
+      '<p class="ovo-hint">工期是我按常见做法给的占位值，不是你们的真实产能，请改成实际数据。改造 ×0.6，骨骼网格 ×1.6，母材质 ×3，蒙太奇 ×0.35，沿用不计。修改保存在本浏览器，各页面共用。</p></details></div>' +
       '<div class="ovo-res"></div></div>';
     const res = el.querySelector('.ovo-res');
     const update = () => {
-      const pa = p;
-      const ids = Object.keys(D.assets).filter(id => scope === 'all' || id[0] === scope);
-      const all = ovCalc(ids, pa), todo = all.filter(r => !r.fin);
-      const nDone = all.length - todo.length, files = all.reduce((s, r) => s + r.files, 0);
-      const W = ovWeeks(todo, pa), Wall = ovWeeks(all, pa);
-      const nArt = todo.filter(r => !r.aud).length, nAud = todo.length - nArt;
-      const perWeek = W.w ? todo.length / W.w : 0, perWeekArt = W.wa ? nArt / W.wa : 0, perWeekAud = W.wu ? nAud / W.wu : 0;
-      const needArt = pa.goal ? W.art / (pa.goal * pa.wd * pa.eff / 100) : 0, needAud = pa.goal ? W.aud / (pa.goal * pa.wd * pa.eff / 100) : 0;
-      const kpi = (t, v, s, c) => '<div class="ovo-k"' + (c ? ' style="--c:' + c + '"' : '') + '><small>' + t + '</small><b>' + v + '</b><span>' + s + '</span></div>';
+      const keysOf = sc => Object.keys(D.items).filter(k => D.items[k].length && (sc === 'all' || D.items[k][0][0] === sc));
+      const adoptOk = k => !(p.onlyAdopt && ovAdopt && D.items[k][0][0] === 'W' && !ovAdopt.has(k));
+      const gOn = new Set(p.groups);
+      const rowsFor = sc => { const m = new Map(); keysOf(sc).filter(adoptOk).forEach(k => D.items[k].forEach(id => { if (!m.has(id)) m.set(id, ovRow(id, p)); })); return m; };
+      const qOk = r => !(r.a.state === '待确认' && !p.withQ);
+      const base = rowsFor(scope);
+      const inView = [...base.values()].filter(r => qOk(r) && gOn.has(r.g));
+      const todo = inView.filter(r => !r.fin), nDone = inView.length - todo.length;
+      const dAll = todo.reduce((s, r) => s + r.d, 0), cap = dayCap(p);
+      const mx = todo.reduce((m, r) => r.d > m.d ? r : m, { d: 0 });
+      const avg = todo.length ? dAll / todo.length : 0;
+      // 并行：不同美术同时做不同资产。周期 = max(最长的那一项, 总人天 ÷ 人数)
+      const pools = [false, true].map(aud => { const rs = todo.filter(r => r.aud === aud), ppl = aud ? p.aud : p.art, t = rs.reduce((s, r) => s + r.d, 0), m = rs.reduce((x, r) => Math.max(x, r.d), 0); return { rs, t, m, ppl, w: rs.length ? Math.max(m / cap, t / (ppl * cap)) : 0 }; });
+      const weeks = Math.max(pools[0].w, pools[1].w);
+      const perWeek = avg ? (pools[0].rs.length ? p.art : p.aud) * cap / avg : 0;
+      const need = pools.map(x => x.t / (p.goal * cap));
+      const longest = mx.d / cap;
+      const kpi = (t, v, s, c) => '<div class="ovo-k" style="--c:' + c + '"><small>' + t + '</small><b>' + v + '</b><span>' + s + '</span></div>';
+      const kpis = kpi('要做的资产', todo.length + '<em> 项</em>', '共 ' + inView.length + ' 项 · 已完成 ' + nDone + (store ? '' : '（本地预览无法勾选）'), '#3E332A') +
+        kpi('单项工期', fx(avg, 1) + '<em> 天</em>', '平均 · 最长 ' + fx(mx.d, 1) + ' 天' + (mx.a ? '：' + esc(mx.a.names[0].replace(/^Anim_Char_H_|^NS_Prop_/, '')) : ''), '#E7541E') +
+        kpi('并行预计', fw(weeks) + '<em> 周</em>', '按 ' + fx(pools[1].rs.length && !pools[0].rs.length ? p.aud : p.art, 1) + ' 人同时做不同资产；人再多也不会短于最长一项 ' + fw(longest) + ' 周', '#2A9E86') +
+        kpi('每周能做', fx(perWeek, 1) + '<em> 项</em>', '总工期 ' + fx(dAll, 0) + ' 人天', '#7F6BD6') +
+        kpi(p.goal + ' 周做完需要', fx(Math.ceil(need[0] * 2) / 2, 1) + '<em> 人</em>', pools[1].rs.length ? '美术；音效另需 ' + fx(Math.ceil(need[1] * 2) / 2, 1) + ' 人' : '同时开工，各做各的资产', '#C77B3C');
+      const gcnt = {}; [...base.values()].filter(qOk).forEach(r => { gcnt[r.g] = (gcnt[r.g] || 0) + 1; });
+      const chips = '<div class="abart-tabs ovo-types">' + GROUPS.filter(g => gcnt[g[0]]).map(g => '<button type="button" data-ov-grp="' + g[0] + '" class="' + (gOn.has(g[0]) ? 'on' : '') + '"><i class="ovo-dot" style="background:' + OV_GCOL[g[0]] + '"></i>' + esc(g[1]) + '<b>' + gcnt[g[0]] + '</b></button>').join('') + '</div>';
       const tabs = '<div class="abart-tabs ovo-scope">' + [['all', '三类合计']].concat(Object.keys(OV_DOCS).map(k => [k, OV_DOCS[k].n])).map(([k, t]) => {
-        const n = Object.keys(D.assets).filter(id => k === 'all' || id[0] === k).length;
-        return '<button type="button" data-ov-scope="' + k + '" class="' + (scope === k ? 'on' : '') + '">' + t + '<b>' + n + '</b></button>';
+        const rs = [...rowsFor(k).values()].filter(r => qOk(r) && gOn.has(r.g));
+        return '<button type="button" data-ov-scope="' + k + '" class="' + (scope === k ? 'on' : '') + '">' + t + '<b>' + rs.length + '</b></button>';
       }).join('') + '</div>';
-      const head = kpi('资产总数', all.length + '<em> 项</em>', files + ' 个文件' + (nDone ? ' · 已完成 ' + nDone + '，剩 ' + todo.length : ''), '#3E332A') +
-        kpi('预计做完', fw(W.w) + '<em> 周</em>', '约 ' + fx(W.w / 4.35, 1) + ' 个月 · 按 ' + fx(pa.art, 1) + ' 美术 + ' + fx(pa.aud, 1) + ' 音效并行', '#E7541E') +
-        kpi('每周能做', fx(perWeek, 1) + '<em> 项</em>', '美术约 ' + fx(perWeekArt, 1) + ' 项 / 音效约 ' + fx(perWeekAud, 1) + ' 项', '#2A9E86') +
-        kpi('总工时', fx(W.art + W.aud, 0) + '<em> 人天</em>', '美术 ' + fx(W.art, 0) + ' · 音效 ' + fx(W.aud, 0), '#7F6BD6') +
-        kpi(pa.goal + ' 周做完需要', fx(Math.ceil(needArt * 2) / 2, 1) + '<em> 美术</em>', '+ ' + fx(Math.ceil(needAud * 2) / 2, 1) + ' 音效（含上述有效产出比例）', '#C77B3C');
-      // 按优先级：P0 / P0+P1 / 全部 的累计完成周数
-      const phases = [['P0', '核心，先做', ['P0']], ['P1', '次要', ['P0', 'P1']], ['P2', '可延后', ['P0', 'P1', 'P2']]].map(([k, t, set]) => {
-        const own = todo.filter(r => r.pri === k), cum = ovWeeks(todo.filter(r => set.indexOf(r.pri) >= 0), pa);
-        const ow = ovWeeks(own, pa);
-        return '<tr><td><span class="tg ' + k.toLowerCase() + '">' + k + '</span> ' + t + '</td><td>' + own.length + '</td><td>' + fx(ow.art + ow.aud, 0) + '</td><td>' + fw(ow.w) + '</td><td><b>第 ' + (cum.w ? Math.ceil(cum.w) : 0) + ' 周</b><small> 做完' + (k === 'P0' ? '' : ' P0~' + k) + '</small></td></tr>';
+      const maxD = Math.max.apply(null, inView.map(r => r.d).concat([.1]));
+      const keys = keysOf(scope), skipped = keys.filter(k => !adoptOk(k));
+      const secs = keys.filter(adoptOk).map(k => {
+        const rs = D.items[k].map(id => base.get(id)).filter(r => r && qOk(r) && gOn.has(r.g) && !(p.hideDone && r.fin));
+        const all = D.items[k].map(id => base.get(id)).filter(r => r && qOk(r) && gOn.has(r.g));
+        if (!all.length) return '';
+        const left = all.filter(r => !r.fin), doc = OV_DOCS[k ? D.items[k][0][0] : 'W'];
+        const sum = left.reduce((s, r) => s + r.d, 0), mxr = left.reduce((m, r) => Math.max(m, r.d), 0);
+        const lis = rs.map(r => {
+          const fin = r.fin, t = ovTitle(r.id, k), nm = r.a.names.length > 1 ? r.a.names[0] + ' 等 ' + r.a.names.length + ' 个文件' : r.a.names[0];
+          return '<li class="ovo-r' + (fin ? ' ok' : '') + '"><label class="ovo-c" title="' + (store ? '勾选 = 已制作完成，会同步到资产清单并从工期里扣掉' : '在线页面才能勾选') + '"><input type="checkbox" data-ov-done="' + esc(r.id) + '"' + (fin ? ' checked' : '') + (store ? '' : ' disabled') + ' aria-label="' + esc(r.id) + ' 已完成"></label>' +
+            '<div class="ovo-n"><b>' + esc(t) + '</b><span class="tg ' + r.pri.toLowerCase() + '">' + esc(r.pri) + '</span><span class="tg kind"><i class="ovo-dot" style="background:' + OV_GCOL[r.g] + '"></i>' + esc(GN[r.g]) + '</span>' + (r.a.state === '待确认' ? '<span class="tg q">待确认</span>' : '') + '<code>' + esc(r.id) + ' · ' + esc(nm) + '</code></div>' +
+            '<div class="ovo-d"><span><i style="width:' + Math.max(2, r.d / maxD * 100) + '%;background:' + (fin ? '#C9BFAE' : OV_GCOL[r.g]) + '"></i></span><b>' + (r.d ? fx(r.d, 1) + ' 天' : '沿用') + '</b></div></li>';
+        }).join('');
+        return '<section class="ovo-i"><h4><i class="ovo-dot" style="background:' + doc.c + '"></i><a href="' + esc(ovLink(k, doc.path)) + '">' + esc(D.names[k]) + '</a><small>已完成 ' + (all.length - left.length) + ' / ' + all.length + (left.length ? ' · 剩 ' + fx(sum, 1) + ' 人天 · 单项最长 ' + fx(mxr, 1) + ' 天' : ' · 全部做完')+ '</small></h4>' + (lis ? '<ul>' + lis + '</ul>' : '<p class="ovo-empty">这个道具的资产都已完成</p>') + '</section>';
       }).join('');
-      // 按类型
-      const gk = GROUPS.map(g => g[0]), gt = {};
-      todo.forEach(r => { (gt[r.g] = gt[r.g] || []).push(r); });
-      const maxD = Math.max.apply(null, gk.map(g => (gt[g] || []).reduce((s, r) => s + r.d, 0)).concat([1]));
-      const byType = gk.filter(g => gt[g]).map(g => {
-        const rs = gt[g], n = rs.length, d = rs.reduce((s, r) => s + r.d, 0), cap = capOf(pa, g === 'sfx');
-        const avg = n ? d / n : 0, per = avg ? cap / avg : 0;
-        return '<tr><td><i class="ovo-dot" style="background:' + OV_GCOL[g] + '"></i>' + esc(GN[g]) + (g === 'sfx' ? '<small> 音效组</small>' : '') + '</td><td>' + n + '</td><td>' + fx(d, 1) + '</td><td class="ovo-bar"><span><i style="width:' + (d / maxD * 100) + '%;background:' + OV_GCOL[g] + '"></i></span></td><td>' + fx(avg, 1) + '</td><td>' + fx(per, 1) + '</td><td>' + fw(d / cap) + '</td></tr>';
-      }).join('');
-      // 按文档 / 道具
-      const docRows = (scope === 'all' ? ['W', 'L', 'M'] : [scope]).map(k => {
-        const rs = todo.filter(r => r.doc === k), w = ovWeeks(rs, pa);
-        return '<tr><td><i class="ovo-dot" style="background:' + OV_DOCS[k].c + '"></i>' + OV_DOCS[k].n + '</td><td>' + rs.length + '</td><td>' + fx(w.art + w.aud, 0) + '</td><td>' + fw(w.w) + '</td></tr>';
-      }).join('');
-      const keys = Object.keys(D.items).filter(k => D.items[k].length && (scope === 'all' || D.items[k][0][0] === scope));
-      const itemRows = keys.map(k => {
-        const rs = todo.filter(r => D.items[k].indexOf(r.id) >= 0), w = ovWeeks(rs, pa), doc = D.items[k][0][0];
-        return { k, doc, n: rs.length, d: w.art + w.aud, w: w.w, total: D.items[k].length };
-      }).sort((x, y) => (scope === 'all' ? x.doc.localeCompare(y.doc) * -1 : 0) || y.d - x.d);
-      const maxI = Math.max.apply(null, itemRows.map(r => r.d).concat([1]));
-      const itemHtml = itemRows.map(r => '<tr><td><i class="ovo-dot" style="background:' + OV_DOCS[r.doc].c + '"></i><a href="' + esc(ovLink(r.k, OV_DOCS[r.doc].path)) + '">' + esc(D.names[r.k]) + '</a></td><td>' + r.n + (r.n !== r.total ? '<small> / ' + r.total + '</small>' : '') + '</td><td>' + fx(r.d, 1) + '</td><td class="ovo-bar"><span><i style="width:' + (r.d / maxI * 100) + '%;background:' + OV_DOCS[r.doc].c + '"></i></span></td><td>' + fw(r.w) + '</td></tr>').join('');
-      // 总周期条：P0 / P1 / P2 各占多长
-      const seg = ['P0', 'P1', 'P2'].map(k => { const w = ovWeeks(todo.filter(r => r.pri === k), pa).w; return [k, w]; });
-      const sw = seg.reduce((s, x) => s + x[1], 0) || 1;
-      const bar = '<div class="ovo-seq">' + seg.filter(x => x[1] > 0).map(x => '<span class="s' + x[0].toLowerCase() + '" style="flex:' + x[1] + '"><b>' + x[0] + '</b>' + fw(x[1]) + ' 周</span>').join('') + '</div>';
-      const warn = todo.some(r => r.a.state === '待确认') && pa.withQ ? '<p class="ovo-hint">含 ' + todo.filter(r => r.a.state === '待确认').length + ' 项「待确认」，可在上方取消勾选看不含它们的周期。</p>' : '';
-      const here = scope === 'all' ? '' : '<p class="ovo-hint">只看' + OV_DOCS[scope].n + '。三类合计里美术和音效组并行，周数取两条线里较长的一条。</p>';
-      res.innerHTML = tabs +
-        '<div class="ovo-kpis">' + head + '</div>' + warn + here +
-        '<h4 class="ovo-h">周期怎么排<small>先做 P0，P0 做完整个页面主流程就能跑，P1、P2 往后排</small></h4>' + bar +
-        '<div class="ovo-tw"><table class="ovo-t"><thead><tr><th>优先级</th><th>剩余项数</th><th>人天</th><th>单独需要（周）</th><th>累计做完</th></tr></thead><tbody>' + phases + '</tbody></table></div>' +
-        '<h4 class="ovo-h">按资产类型<small>「整周只做这一类」= 一个人一周全做这类能做几个</small></h4>' +
-        '<div class="ovo-tw"><table class="ovo-t"><thead><tr><th>类型</th><th>项数</th><th>人天</th><th>工作量</th><th>平均每项</th><th>每周能做</th><th>只做这类要（周）</th></tr></thead><tbody>' + byType + '</tbody></table></div>' +
-        (scope === 'all' ? '<h4 class="ovo-h">按策划案</h4><div class="ovo-tw"><table class="ovo-t"><thead><tr><th>策划案</th><th>剩余项数</th><th>人天</th><th>单独需要（周）</th></tr></thead><tbody>' + docRows + '</tbody></table></div>' : '') +
-        '<h4 class="ovo-h">按道具<small>点名字进入该道具的美术清单；共用资产在每个用到它的道具里各算一次，所以各行相加会比总数多</small></h4>' +
-        '<div class="ovo-tw"><table class="ovo-t"><thead><tr><th>道具</th><th>项数</th><th>人天</th><th>工作量</th><th>单独需要（周）</th></tr></thead><tbody>' + itemHtml + '</tbody></table></div>' +
-        '<p class="abart-note">周数 = 人天 ÷（人数 × 每周工作日 × 有效产出比例）。音效在音效组并行，不占美术人力；条目数、状态和优先级来自 ' + esc(D.source) + '（' + esc(D.date) + '），已完成数来自在线勾选。</p>';
+      const note = (skipped.length ? '<p class="ovo-hint">没算进来的武器（评审未通过或未评审）：' + skipped.map(k => esc(D.names[k])).join('、') + '。</p>' : '') +
+        (p.onlyAdopt && !ovAdopt && store ? '<p class="ovo-hint">正在读取武器评审结论…</p>' : '') +
+        (!store && p.onlyAdopt ? '<p class="ovo-hint">本地预览读不到评审结论，武器按全部计算。</p>' : '');
+      res.innerHTML = tabs + chips + '<div class="ovo-kpis">' + kpis + '</div>' + note +
+        '<h4 class="ovo-h">逐项工期<small>每个资产单独看，不同美术并行制作，所以不把工期加起来排队；勾选「已完成」会同步到资产清单，并立刻从上面的工期里扣掉</small></h4>' +
+        (secs || '<p class="ovo-empty">当前筛选下没有资产，可在上面选择资产类型</p>') +
+        '<p class="abart-note">并行周期 = 取「最长的单项」和「总人天 ÷ 人数 ÷ 每周有效天数」里较大的一个，每周有效天数 = 每周工作日 × 有效产出比例。条目、状态、优先级来自 ' + esc(D.source) + '（' + esc(D.date) + '）。</p>';
     };
+    el._ovUpdate = update;
+    const bool = new Set(['withQ', 'onlyAdopt', 'hideDone']);
     el.addEventListener('input', e => {
       const t = e.target, k = t.dataset && t.dataset.ov, g = t.dataset && t.dataset.ovDay;
-      if (k === 'withQ') p.withQ = t.checked;
+      if (k && bool.has(k)) p[k] = t.checked;
       else if (k) { const v = parseFloat(t.value); if (isFinite(v) && v > 0) p[k] = v; }
       else if (g) { const v = parseFloat(t.value); if (isFinite(v) && v >= 0) p.days[g] = v; }
       else return;
       ovSave(p); update();
     });
+    el.addEventListener('change', e => {
+      const id = e.target.dataset && e.target.dataset.ovDone;
+      if (id && store && e.target.checked !== done(id)) store.setStatus(id, 'done');
+    });
     el.addEventListener('click', e => {
       const s = e.target.closest('[data-ov-scope]');
       if (s) { scope = s.dataset.ovScope; update(); return; }
+      const g = e.target.closest('[data-ov-grp]');
+      if (g) { const k = g.dataset.ovGrp, i = p.groups.indexOf(k); if (i < 0) p.groups.push(k); else p.groups.splice(i, 1); ovSave(p); update(); return; }
       if (e.target.closest('[data-ov-reset]')) {
-        Object.assign(p, { art: OV_DEF.art, aud: OV_DEF.aud, wd: OV_DEF.wd, eff: OV_DEF.eff, goal: OV_DEF.goal, withQ: true, days: Object.assign({}, OV_DAYS) });
+        Object.assign(p, { art: OV_DEF.art, aud: OV_DEF.aud, wd: OV_DEF.wd, eff: OV_DEF.eff, goal: OV_DEF.goal, withQ: true, onlyAdopt: true, hideDone: false, groups: OV_GDEF.slice(), days: Object.assign({}, OV_DAYS) });
         ovSave(p);
         el.querySelectorAll('[data-ov]').forEach(i => { if (i.type === 'checkbox') i.checked = p[i.dataset.ov]; else i.value = p[i.dataset.ov]; });
         el.querySelectorAll('[data-ov-day]').forEach(i => { i.value = p.days[i.dataset.ovDay]; });
@@ -1306,8 +1339,11 @@ p.abr-req{padding:0}
       }
     });
     update();
+    ovFetchAdopt();
     if (store) store.onChange(() => { if (el.isConnected) update(); });
   }
+  setInterval(() => { if (ovMounted.size) ovFetchAdopt(); }, 20000);
+  const fw = w => w <= 0 ? '0' : w < .1 ? '<0.1' : fx(w, 1);
 
   /* ================= 列表渲染 ================= */
   {

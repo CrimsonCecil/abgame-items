@@ -869,7 +869,7 @@ ${rows.map(w=>w.chg.map((c,j)=>`<tr class="qc q${w.qp}">${j?'':`<td rowspan="${w
 <div class="card au"><p>线上药品稿 2 条意见、3 个摒弃，本轮没有新增记录，已在药品 V0.3 中处理。</p><a class="lk" data-l="../../药品/V0.3/ABGame_药品策划_V0.3.html" data-p="med-v03.html" href="../../药品/V0.3/ABGame_药品策划_V0.3.html">打开药品稿 →</a></div>`;};
 
 const TODO=[['品阶与底板','两条意见合并理解为：设计上分六档、游戏内不显示、武器统一用独立底板。是否正确？'],['喷火龙头','「格瑞克」具体指哪个形象？请给一张参考图，示意图先按卡通龙头画。'],['散弹枪包装','三头软弹枪和连喷软弹枪，哪个包装留给散弹枪？另一把是否还做？'],['按住转圈','暂理解为按住武器键时拖动摇杆转向。是否还需要原地自转一圈的动作？'],['弹反','哪些怪会射子弹？平底锅弹反暂按眼球怪。'],['模特怪散架','钝击克制模特怪是本版补充的建议，是否采纳？'],['泡泡枪','沿用水枪的绿档和掉落位，是否合适？'],['数值','全部占位，要和怪物血量一起定。']];
-P.artov=()=>`<h1>美术资产总览</h1><p class="lead">三个策划案里所有美术、音效资产的数量、工时和预计周期。美术人数、音效人数、每类资产的工时都可以改，周数实时重算。</p><div data-art-ov="W"></div><p class="ovo-hint"><a href="../../美术资产总览/index.html" style="color:#2A6FB8;font-weight:700">在独立页面查看三类合计 →</a></p>`;
+P.artov=()=>`<h1>美术资产总览</h1><p class="lead">默认只看动作和特效，每个资产单独看工期（不同美术并行制作）。勾选「已完成」会同步到资产清单，并从工期里扣掉；武器只算通过评审的。人数和每类工期都可以改。</p><div data-art-ov="W"></div><p class="ovo-hint"><a href="../../美术资产总览/index.html" style="color:#2A6FB8;font-weight:700">在独立页面查看三类合计 →</a></p>`;
 P.make=()=>{const b1=W.filter(w=>w.pri),b2=W.filter(w=>w.pv&&!w.pri),b3=W.filter(w=>!w.pv);
 const row=(t,s,a)=>`<tr><td style="width:150px"><b>${t}</b><br><small style="color:var(--muted)">${s}</small></td><td class="wrap">${a.map(w=>`<a class="nb" href="#${w.k}">${img0(w.k)}${w.n}</a>`).join('')}</td></tr>`;
 return `<h1>制作与待确认</h1><p class="lead">先做优先级高的 ${b1.length} 把。现有模型只需动作和特效，新增和改造才动模型。</p>
