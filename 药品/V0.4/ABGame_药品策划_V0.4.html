@@ -1254,7 +1254,7 @@ window.MED_DROP = [
     { g: '评审与修订', c: '#C23B6E', items: [['audit', 'V0.2 意见逐条审核', '审'], ['review', 'V0.4 复核看板', '核'], ['feedback', '其他意见', '记']] },
     { g: '总览与规则', items: [['overview', '设计总览', '01'], ['rules', '通用规则与体力条', '02'], ['stages', '阶段与场景', '03'], ['numbers', '数值总表', '04']] },
     ...CK.map(c => ({ g: `正选 · ${CATS[c].name}`, c: CATS[c].color, items: W.filter(w => w.cat === c).map(i => [i.id, i.name]) })),
-    { g: '落地排期', items: [['balance', '投放与排期', '05'], ['todo', '待确认', '06']] },
+    { g: '落地排期', items: [['balance', '投放与排期', '05'], ['todo', '待确认', '06'], ['artov', '美术资产总览', '07']] },
     { g: '本轮摒弃归档 (3)', c: '#8A7C70', items: [['archive', '摒弃归档总览', '档'], ...DROP.map(i => [i.id, i.name + '（已摒弃）', '', true])] },
   ];
   function nav(cur) {
@@ -1727,6 +1727,10 @@ window.MED_DROP = [
     </div>`;
   }
 
+  function artov() {
+    return `<div class="page"><p class="eyebrow">07 · 美术资产总览</p><h1>美术与音效资产：数量、工时、周期</h1><p class="sub" style="margin-top:6px;color:var(--muted)">三个策划案里所有美术、音效资产的数量、工时和预计周期。美术人数、音效人数、每类资产的工时都可以改，周数实时重算。</p><div data-art-ov="M"></div><p class="ovo-hint"><a href="../../美术资产总览/index.html" style="color:#2A6FB8;font-weight:700">在独立页面查看三类合计 →</a></p></div>`;
+  }
+
   function todo() {
     return `<div class="page"><p class="eyebrow">06 · 待确认</p><h1>V0.4 落地前待拍板</h1>
       <ul class="list todo" style="margin-top:24px">${window.TODOS.map(([a, b], i) => `<li><span class="qn">${String(i + 1).padStart(2, '0')}</span><span><b>${a}</b><small>${b}</small></span></li>`).join('')}</ul></div>`;
@@ -1896,7 +1900,7 @@ window.MED_DROP = [
   });
 
   /* ---------------- 路由 ---------------- */
-  const PAGE_TITLE = { audit: 'V0.2 意见逐条审核', review: 'V0.4 复核看板', feedback: '其他意见', all: '正选药品总览', rules: '通用规则与体力条', stages: '阶段与场景', numbers: '数值总表', balance: '投放与排期', todo: '待确认', archive: '摒弃归档总览' };
+  const PAGE_TITLE = { audit: 'V0.2 意见逐条审核', review: 'V0.4 复核看板', feedback: '其他意见', all: '正选药品总览', rules: '通用规则与体力条', stages: '阶段与场景', numbers: '数值总表', balance: '投放与排期', todo: '待确认', archive: '摒弃归档总览', artov: '美术资产总览' };
   function route() {
     const raw = (location.hash || '#overview').slice(1);
     const [id, anchor] = raw.split('/');
@@ -1909,6 +1913,7 @@ window.MED_DROP = [
     else if (id === 'balance') html = balance();
     else if (id === 'all') html = overview('all');
     else if (id === 'todo') html = todo();
+    else if (id === 'artov') html = artov();
     else if (id === 'review') html = reviewPage();
     else if (id === 'feedback') html = feedbackPage();
     else if (byId[id]) html = item(byId[id]);

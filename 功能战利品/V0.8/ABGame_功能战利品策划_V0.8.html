@@ -3329,7 +3329,7 @@ window.TOY_BACKUP = [
     ...PK.map(k => ({ g: P[k].name, c: P[k].color, items: ITEMS.filter(i => i.pillar === k).map(i => [i.id, i.name]) })),
     { g: '红色大招 · 待评审', c: '#E0334E', items: [['burst', '八个候选 · 对比', '★'], ...SHELF.filter(i => i.shelf === 'burst').map(i => [i.id, i.name])] },
     { g: '备选', c: '#8A7C70', items: SHELF.filter(i => i.shelf !== 'burst').map(i => [i.id, i.name]) },
-    { g: '落地', items: [['balance', '投放与排期', '04'], ['todo', '待确认', '05']] },
+    { g: '落地', items: [['balance', '投放与排期', '04'], ['todo', '待确认', '05'], ['artov', '美术资产总览', '06']] },
   ];
   function nav(cur) {
     if (cur === 'loot' || cur === 'alt') cur = 'overview';
@@ -3774,6 +3774,10 @@ window.TOY_BACKUP = [
       </section>
     </div>`;
   }
+  function artov() {
+    return `<div class="page"><p class="eyebrow">06 · 美术资产总览</p><h1>美术与音效资产：数量、工时、周期</h1><p class="sub" style="margin-top:6px;color:var(--muted)">三个策划案里所有美术、音效资产的数量、工时和预计周期。美术人数、音效人数、每类资产的工时都可以改，周数实时重算。</p><div data-art-ov="L"></div><p class="ovo-hint"><a href="../../美术资产总览/index.html" style="color:#2A6FB8;font-weight:700">在独立页面查看三类合计 →</a></p></div>`;
+  }
+
   function todo() {
     const qs = [
       ['大红 / 大金拾取后的检视动画（低优先级）', '是否在捡到红色 / 金色高价值物品后播放检视动画？任何移动立即打断，不影响正常行动；低优先级，先放待确认，后面沟通。'],
@@ -4065,15 +4069,16 @@ window.TOY_BACKUP = [
     else if (id === 'loot') html = overview('loot');
     else if (id === 'alt') html = overview('alt');
     else if (id === 'todo') html = todo();
+    else if (id === 'artov') html = artov();
     else if (id === 'burst') html = burstPage();
     else if (id === 'review') html = reviewPage();
     else if (byId[id]) html = item(byId[id]);
     else html = overview();
-    const cur = byId[id] || ['rules', 'balance', 'todo', 'control', 'loot', 'alt', 'review', 'burst'].includes(id) ? id : 'overview';
+    const cur = byId[id] || ['rules', 'balance', 'todo', 'control', 'loot', 'alt', 'review', 'burst', 'artov'].includes(id) ? id : 'overview';
     if (view.dataset.cur !== cur) {
       const tabSw = ['overview', 'loot', 'alt'].includes(view.dataset.cur) && ['overview', 'loot', 'alt'].includes(cur);
       view.innerHTML = html; view.dataset.cur = cur; nav(cur);
-      document.title = (byId[cur] ? byId[cur].name + ' · ' : cur === 'review' ? '评审汇总 · ' : cur === 'loot' ? '战利品总览 · ' : cur === 'alt' ? '备选 · ' : cur === 'burst' ? '红色大招 · ' : '') + 'ABGame 功能战利品策划案';
+      document.title = (byId[cur] ? byId[cur].name + ' · ' : cur === 'review' ? '评审汇总 · ' : cur === 'loot' ? '战利品总览 · ' : cur === 'alt' ? '备选 · ' : cur === 'burst' ? '红色大招 · ' : cur === 'artov' ? '美术资产总览 · ' : '') + 'ABGame 功能战利品策划案';
       if (!anchor) { const ot = tabSw && document.querySelector('.otabs'); window.scrollTo(0, ot ? Math.max(0, ot.getBoundingClientRect().top + window.scrollY - 70) : 0); }
       bindStage();
       paintSave();
