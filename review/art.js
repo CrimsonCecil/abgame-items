@@ -250,7 +250,7 @@
     sword: col => '<path d="M-5 0H2" stroke="' + OUT + '" stroke-width="4.5" stroke-linecap="round"/><path d="M3.5 -5.5V5.5" stroke="' + OUT + '" stroke-width="3" stroke-linecap="round"/><path d="M6 0H38" stroke="' + col + '" stroke-opacity=".35" stroke-width="9" stroke-linecap="round"/><path d="M6 0H38" stroke="' + col + '" stroke-width="3.8" stroke-linecap="round"/>',
     knife: '<path d="M-5 0H2" stroke="' + OUT + '" stroke-width="4.5" stroke-linecap="round"/><path d="M3 -6H24L28 0 24 4H3Z" fill="#E8ECF0" stroke="' + OUT + '" stroke-width="1.8" stroke-linejoin="round"/>',
     hammer: '<path d="M-5 0H26" stroke="#B9814F" stroke-width="4" stroke-linecap="round"/><rect x="22" y="-11" width="13" height="22" rx="4" fill="#FF8AD8" stroke="' + OUT + '" stroke-width="2"/><path d="M26 -11l2.5 -8 3 8z" fill="#FFC93C" stroke="' + OUT + '" stroke-width="1.2" stroke-linejoin="round"/>',
-    wand: '<path d="M-5 0H22" stroke="#F7A9D0" stroke-width="3.4" stroke-linecap="round"/><path transform="translate(27 0) scale(1.9)" d="' + STAR + '" fill="#FFC93C" stroke="' + OUT + '" stroke-width=".7"/>',
+
     sling: '<path d="M0 -6V7M0 7L-6 15M0 7L6 15" stroke="#B9814F" stroke-width="3.4" stroke-linecap="round" fill="none"/><path d="M-6 15Q0 11 6 15" stroke="' + OUT + '" stroke-width="1.4" fill="none"/>',
     gun: kind => kind === 'fire' ? '<rect x="-5" y="-8" width="10" height="18" rx="3.5" fill="#C8402E" stroke="' + OUT + '" stroke-width="2"/><path d="M-7 8H7L9.5 21 4 27H-4L-8 21Z" fill="#E4573B" stroke="' + OUT + '" stroke-width="2" stroke-linejoin="round"/><path d="M6 10l8 -3 -3 8z" fill="#FFC93C" stroke="' + OUT + '" stroke-width="1.2" stroke-linejoin="round"/><circle cx="3.5" cy="16" r="1.6" fill="#fff"/>'
       : kind === 'shot' ? '<rect x="-5.5" y="-8" width="11" height="21" rx="3" fill="#F2A03A" stroke="' + OUT + '" stroke-width="2"/>' + [-7.6, -2, 3.6].map(px => '<rect x="' + px + '" y="12" width="4" height="13" rx="1.5" fill="#B7B1C2" stroke="' + OUT + '" stroke-width="1.3"/>').join('')
@@ -258,7 +258,7 @@
     bubbleWand: '<path d="M0 -4V10" stroke="#F06AA8" stroke-width="3" stroke-linecap="round"/><circle cx="0" cy="16" r="6" fill="#CDEBFF" fill-opacity=".5" stroke="#F06AA8" stroke-width="2"/>',
     block: '<rect x="-6.5" y="-6.5" width="13" height="13" rx="2" fill="#F06A47" stroke="' + OUT + '" stroke-width="1.6"/><circle cx="-2.5" cy="-7.5" r="1.8" fill="#F06A47" stroke="' + OUT + '" stroke-width="1"/><circle cx="2.5" cy="-7.5" r="1.8" fill="#F06A47" stroke="' + OUT + '" stroke-width="1"/>',
     can: '<rect x="-5" y="-8" width="10" height="17" rx="2.6" fill="#3D7BE0" stroke="' + OUT + '" stroke-width="1.6"/><rect x="-5" y="-8" width="10" height="3.4" rx="1.5" fill="#D7DDE6" stroke="' + OUT + '" stroke-width="1"/><path d="M1 -3l-4 5h3l-1 4 4-5h-3z" fill="#FFE14D"/>',
-    drum: '<path d="M-7 0H1" stroke="#FFF7EA" stroke-width="3.6" stroke-linecap="round"/><path d="M-7 0H1" stroke="' + OUT + '" stroke-width="5.6" stroke-linecap="round" stroke-opacity=".0"/><ellipse cx="8" cy="0" rx="9" ry="6.8" fill="#8BC34A" stroke="' + OUT + '" stroke-width="1.8"/><path d="M4 -2q3 -2 6 0" stroke="#fff" stroke-opacity=".7" stroke-width="1.4" fill="none" stroke-linecap="round"/>',
+
     mask: '<path d="M-10 -8L-13 -15 -6 -11Q0 -13 6 -11L13 -15 10 -8V4Q0 13 -10 4Z" fill="#9B59D0" stroke="' + OUT + '" stroke-width="1.8" stroke-linejoin="round"/><ellipse cx="-4" cy="-2" rx="2.4" ry="3" fill="#2A2632"/><ellipse cx="4" cy="-2" rx="2.4" ry="3" fill="#2A2632"/><path d="M-4 5q4 3 8 0" stroke="#2A2632" stroke-width="1.4" fill="none"/>',
     // 以下画在头部坐标里（头心 1.5,-11）
     headphone: '<path d="M-10 -11a11.5 11.5 0 0 1 23 0" fill="none" stroke="#FF5FA2" stroke-width="3.4"/><rect x="-14" y="-15" width="6.5" height="11" rx="3" fill="#FF5FA2" stroke="' + OUT + '" stroke-width="1.4"/><rect x="10.5" y="-15" width="6.5" height="11" rx="3" fill="#FF5FA2" stroke="' + OUT + '" stroke-width="1.4"/>',
@@ -423,10 +423,15 @@
     s.hero(120, { tag: false, pos: s.an(K('0%,26%{transform:translateY(-44px);animation-timing-function:ease-in}44%,100%{transform:translateY(0px)}')), body: s.an(tf('0,26:rotate(0deg)|44,84:translateX(26px) rotate(-90deg)|96,100:rotate(0deg)')),
       onHead: s.show(0, 26, PR.copter(1)), armF: s.an(tf('0,14:rotate(-24deg)|22,84:rotate(-150deg)|96,100:rotate(-24deg)')), armB: st('rotate(24deg)') }) +
     s.burst(140, GY - 76, '#E7541E', 14, 28, { n: 7, d: 16, shape: 'star' }) + s.show(46, 86, orbit(98, GY - 30))));
-  sc(/WandWave$/, '挥棒', c => mk(3, 0, [[0, '举棒'], [30, '向前挥下 0.4s'], [46, '星光光束射出']], s =>
-    s.hero(64, { holdF: PR.wand, armB: st('rotate(16deg)'), armF: s.an(tf('0,6:rotate(-60deg)|24,31:rotate(-165deg)|42,82:rotate(-78deg)|96,100:rotate(-60deg)')) }) +
-    s.slash(arcOf(64, -165, -78, 30), GD, 31, 50, 3) + s.beam(98, SY - 22, 124, 5, GD, 46, 84, { op: .8 }) + s.burst(100, SY - 22, GD, 46, 70, { n: 6, d: 60, dir: 0, spread: .5, shape: 'star' }) +
-    s.show(46, 84, lab(160, SY - 40, '光束（特效另出）', { col: '#B08A4A' }))));
+  const lensGrip = (grow,sty) => '<g'+(sty||st('rotate(90deg)'))+'><image href="'+ICON(grow?'drumstick':'torch')+'" transform="scale(-1 1)" x="-27" y="-27" width="32" height="32"/></g>';
+  sc(/LensAim$/, '举镜照射 · 两镜共用', c => mk(3.2, 0, [[0, '预选，镜柄朝下'], [22, '确认后举镜 0.4 秒'], [44, '向外照人，向内照自己']], s =>
+    s.hero(58,{tag:false,holdF:lensGrip(c.key==='drumstick',s.an(tf('0,18:rotate(22deg)|32,82:rotate(100deg)|96,100:rotate(22deg)'))),armF:s.an(tf('0,18:rotate(-22deg)|32,82:rotate(-100deg)|96,100:rotate(-22deg)'))})+
+    s.hero(175,{tag:false,flip:1,holdF:lensGrip(c.key==='drumstick',s.an(tf('0,18:rotate(22deg)|32,82:rotate(135deg)|96,100:rotate(22deg)'))),armF:s.an(tf('0,18:rotate(-22deg)|32,82:rotate(-135deg)|96,100:rotate(-22deg)'))})+
+    lab(58,21,'照别人',{col:'#315d8f'})+lab(175,21,'照自己',{col:'#986528'})));
+
+
+
+
   sc(/Flatten$/, '被踩成纸片', c => mk(3.6, 0, [[0, '缩小状态'], [20, '被踩到'], [34, '变成纸片 1s'], [72, '弹开恢复']], s =>
     s.hero(110, { s: .42, tag: '缩小的主角', body: s.an(tf('0,30:scale(1,1)|34,70:scale(1.7,.07)|78:scale(.8,1.25) translateY(-14px)|88,100:scale(1,1)')) }) +
     s.move('0,16:translateY(-150px)|32,60:translateY(0px)|76,100:translateY(-150px)', '<path d="M92 ' + (GY - 120) + 'V' + (GY - 16) + 'H142Q150 ' + (GY - 16) + ' 150 ' + (GY - 6) + 'V' + (GY - 3) + 'H84V' + (GY - 120) + 'Z" fill="#FFD9D0" stroke="#A8402F" stroke-width="2" stroke-linejoin="round"/>' + txt(118, GY - 40, '对手的脚', { fs: 8, fill: '#A8402F' }))));
@@ -453,16 +458,16 @@
     s.hero(120, { armB: st('rotate(16deg)'), holdF: s.show(0, 42, '<g class="aj"' + s.an(tf('0,8:rotate(24deg)|32,100:rotate(142deg)')) + '>' + at(4, 0, PR.mask, .9) + '</g>'), onHead: s.show(42, 100, at(4, -10, PR.mask, .95)),
       armF: s.an(tf('0,8:rotate(-24deg)|32,46:rotate(-142deg) scaleY(.7)|64,100:rotate(-24deg)')) }) +
     s.puff(120, GY - 86, '#9B59D0', 48, 96, { n: 6, dy: -22, r: 5 }) + s.show(48, 100, lab(176, 34, '紫烟（特效另出）', { col: '#B08A4A' }))));
-  sc(/EatItem$/, '「啊呜」一口吃掉', c => mk(3, 0, [[0, '举到嘴边'], [30, '一口吃掉 0.6s'], [58, '上半身动作 · 可边走边吃']], s =>
-    s.hero(116, Object.assign({ armB: st('rotate(14deg)'), holdF: s.show(0, 42, at(2, 2, PR.drum)), armF: s.an(tf('0,6:rotate(-40deg)|28,50:rotate(-138deg) scaleY(.72)|72,100:rotate(-40deg)')),
-      head: s.an(tf('0,30:rotate(0deg)|36:rotate(-10deg)|42:rotate(6deg)|50:rotate(-6deg)|58,100:rotate(0deg)')) }, WALK)) +
-    s.burst(134, GY - 60, '#8BC34A', 40, 58, { n: 6, d: 14, shape: 'bit' }) + s.show(30, 58, txt(150, GY - 70, '啊呜', { fs: 11, fw: 800, fill: '#E7541E', anchor: 'start' }))));
+
+
+
+
   const belly = sty => '<circle cx="0" cy="-36" r="13" fill="#FFF1D6" stroke="' + OUT + '" stroke-width="2.2" vector-effect="non-scaling-stroke"' + (sty || '') + '/>';
-  sc(/FatInflate$/, '膨胀成球', c => mk(3.2, 0, [[0, '吃下素鸭腿'], [24, '「咕噜」肚子鼓起'], [48, '膨胀成球 · 体型 1.5 倍']], s =>
+  sc(/FatInflate$/, '膨胀成球', c => mk(3.2, 0, [[0, '加号光束命中'], [24, '「咕噜」肚子鼓起'], [48, '膨胀成球 · 体型 1.5 倍']], s =>
     '<ellipse cx="120" cy="' + (GY - 42) + '" rx="40" ry="46" fill="none" stroke="#C9B89F" stroke-width="1.2" stroke-dasharray="4 4"' + s.an(fade(40, 52, 96, 100)) + '/>' +
     s.hero(120, { armF: s.an(tf('0,24:rotate(-12deg)|50,100:rotate(-62deg)')), armB: s.an(tf('0,24:rotate(12deg)|50,100:rotate(62deg)')), onBody: belly(s.an(tf('0,22:scale(.6)|34:scale(1.3)|40:scale(1.1)|52,100:scale(2.1)'))),
       body: s.an(tf('0,22:scale(1)|52,100:scale(1.22)')) }) + s.show(48, 100, lab(184, 36, '×1.5'))));
-  sc(/FatDeflate$/, '瘪回原样', c => mk(3.2, 0, [[0, '球形状态（13s 到时）'], [32, '「噗」漏气'], [58, '瘪回原样']], s =>
+  sc(/FatDeflate$/, '瘪回原样', c => mk(3.2, 0, [[0, '13 秒到时或反向还原'], [32, '「噗」漏气'], [58, '瘪回原样']], s =>
     s.hero(120, { armF: s.an(tf('0,32:rotate(-62deg)|60,100:rotate(-12deg)')), armB: s.an(tf('0,32:rotate(62deg)|60,100:rotate(12deg)')), onBody: belly(s.an(tf('0,32:scale(2.1)|44:scale(1.4)|60,100:scale(.6)'))),
       body: s.an(tf('0,32:scale(1.22)|60,100:scale(1)')) }) + s.puff(84, GY - 34, '#B8B2AA', 32, 62, { n: 5, dx: -34, dy: -4, r: 4 }) + s.show(32, 58, txt(60, GY - 46, '噗', { fs: 12, fw: 800, fill: '#E7541E' }))));
   sc(/FatBump$/, '肚皮弹开对手', c => mk(3.2, 0, [[0, '顶着肚皮靠近'], [34, '肚皮撞上'], [46, '对手被弹开 1.5m']], s =>
@@ -636,33 +641,40 @@
   sc(/PaoPao001_Pop$/, '泡泡破裂水花', c => mk(2.4, 1, [[0, '泡泡完整'], [36, '破裂'], [42, '水花四溅']], s =>
     s.ghost(120, { tag: false }) + bubble(120, SY - 4, 44, '#9FD8FF', s.an(K('0%,30%{transform:scale(1);opacity:1}36%{transform:scale(1.12);opacity:1}38%,100%{transform:scale(1.2);opacity:0}'))) +
     s.burst(120, SY - 4, ['#9FD8FF', '#fff'], 37, 70, { n: 14, d: 56, shape: 'ring', r: 2.4 }) + s.ring(120, SY - 4, '#9FD8FF', 37, 60, { rx: 56, w: 2 })));
-  const wall = (x, sty, c2) => '<g' + (sty || '') + '><path d="M' + x + ' ' + GY + 'V' + (GY - 44) + 'H' + (x + 30) + 'L' + (x + 76) + ' ' + GY + 'Z" fill="' + (c2 || '#F06A47') + '" stroke="' + OUT + '" stroke-width="2" stroke-linejoin="round"/>' +
-    [0, 1, 2].map(i => '<path d="M' + x + ' ' + (GY - 11 - i * 11) + 'H' + P(x + 30 + (33 - i * 11) * 1.045) + '" stroke="' + OUT + '" stroke-opacity=".35" stroke-width="1"/>').join('') + [0, 1].map(i => '<path d="M' + (x + 12 + i * 12) + ' ' + GY + 'V' + (GY - 44) + '" stroke="' + OUT + '" stroke-opacity=".2" stroke-width="1"/>').join('') +
-    '<path d="M' + (x + 8) + ' ' + (GY - 44) + 'v-16" stroke="' + OUT + '" stroke-width="1.6"/><path d="M' + (x + 8) + ' ' + (GY - 60) + 'l12 4 -12 4z" fill="#FFC93C" stroke="' + OUT + '" stroke-width="1"/></g>';
-  sc(/JiMuQiang001_Preview$/, '落点预览', c => mk(2.4, 1, [[0, '抛出前：抛物线'], [50, '落点处 L 形投影']], s =>
+  const crate09 = (x,sty) => '<g'+(sty||'')+'>'+pic(ICON('blocks'),x,GY-65,68,68)+'</g>';
+
+
+  sc(/JiMuXiang001_Preview$/, '落点预览', c => mk(2.4, 1, [[0, '抛出前：抛物线'], [50, '80 × 80 × 80 箱形投影']], s =>
     s.ghost(40, { armF: st('rotate(-200deg)'), holdF: PR.block }) + '<path d="M56 ' + (SY - 30) + 'Q120 -6 176 ' + GY + '" fill="none" stroke="' + GD + '" stroke-width="2.2" stroke-dasharray="4 4"' + lin('abdash', .6) + '/>' +
-    '<path d="M150 ' + (GY + 3) + 'h56v10h-36v8h-20z" fill="' + GD + '" fill-opacity=".4" stroke="' + GD + '" stroke-width="1.6"' + sub('abpulse', 1.2) + '/>' + hl(206, 70, 'L 形投影', [190, GY + 6]) + hl(120, 14, '抛物线')));
-  sc(/JiMuQiang001_Build$/, '积木飞起搭成墙', c => mk(3.2, 1, [[0, '落地'], [14, '积木飞起'], [44, '「哗啦啦」搭成墙']], s =>
-    wall(84, s.an(fade(40, 56, 94, 100))) + [0, 1, 2, 3, 4, 5, 6, 7].map(i => s.proj(120 + (i - 3.5) * 4, GY - 4, 90 + (i % 4) * 16, GY - 10 - (i % 3) * 13, 12 + i * 3, 40 + i * 2, shape('block', '', i), { arc: 44 + i * 4, stay: 50 })).join('') + s.puff(120, GY, '#8D8798', 6, 30, { n: 5, sp: 10, dy: -10 })));
-  sc(/JiMuQiang001_Hit$/, '墙被击中碎屑', c => mk(2.4, 1, [[0, '武器击中积木墙'], [26, '碎屑飞溅 · 掉 1 格耐久']], s =>
-    wall(96, s.an(tf('0,24:translateX(0px)|28:translateX(3px)|34,100:translateX(0px)'))) + s.slash('M40 ' + (GY - 60) + 'L92 ' + (GY - 24), '#EDE7DA', 8, 30, 3) + s.burst(98, GY - 26, BLOCKC, 26, 56, { n: 9, d: 30, dir: 3.6, spread: 2, shape: 'bit' }) +
+    '<rect x="148" y="68" width="56" height="56" rx="5" fill="#64ecd3" fill-opacity=".19" stroke="#64ecd3" stroke-width="2.2" stroke-dasharray="4 3"'+sub('abpulse',1.2)+'/>' + hl(182,47,'箱形投影',[191,68]) + hl(104,14,'抛物线')));
+  sc(/JiMuXiang001_Build$/, '积木拼成玩具箱', c => mk(3.2, 1, [[0, '落地'], [14, '积木飞起'], [44, '咔嗒 · 箱体成型']], s =>
+    crate09(84, s.an(fade(40, 56, 94, 100))) + [0, 1, 2, 3, 4, 5, 6, 7].map(i => s.proj(120 + (i - 3.5) * 4, GY - 4, 90 + (i % 4) * 16, GY - 10 - (i % 3) * 13, 12 + i * 3, 40 + i * 2, shape('block', '', i), { arc: 44 + i * 4, stay: 50 })).join('') + s.puff(120, GY, '#8D8798', 6, 30, { n: 5, sp: 10, dy: -10 })));
+  sc(/JiMuXiang001_Hit$/, '积木箱受击', c => mk(2.4, 1, [[0, '积木箱受击'], [26, '碎屑飞溅 · 掉 1 格耐久']], s =>
+    crate09(96, s.an(tf('0,24:translateX(0px)|28:translateX(3px)|34,100:translateX(0px)'))) + s.slash('M40 ' + (GY - 60) + 'L92 ' + (GY - 24), '#EDE7DA', 8, 30, 3) + s.burst(98, GY - 26, BLOCKC, 26, 56, { n: 9, d: 30, dir: 3.6, spread: 2, shape: 'bit' }) +
     [0, 1, 2, 3, 4].map(i => '<rect x="' + (160 + i * 12) + '" y="14" width="9" height="9" rx="2" fill="' + (i < 4 ? GD : '#5E5868') + '"' + (i === 3 ? s.an(op('0,26:1|32,100:.15')) : '') + '/>').join('') + txt(156, 22, '耐久', { fs: 8, fill: '#B4ACC6', anchor: 'end' })));
-  sc(/JiMuQiang001_Collapse$/, '积木倒塌散落', c => mk(3, 1, [[0, '耐久打空'], [20, '墙体垮塌'], [36, '积木散落一地']], s =>
-    wall(84, s.an(K('0%,18%{opacity:1;transform:translate(0,0)}22%{opacity:1;transform:translate(2px,0)}30%,100%{opacity:0;transform:translate(0,10px)}'))) +
+  sc(/JiMuXiang001_Collapse$/, '玩具箱解体', c => mk(3, 1, [[0, '耐久打空'], [20, '箱体解体'], [36, '散件消退 · 没有掉落物']], s =>
+    crate09(84, s.an(K('0%,18%{opacity:1;transform:translate(0,0)}22%{opacity:1;transform:translate(2px,0)}30%,100%{opacity:0;transform:translate(0,10px)}'))) +
     [0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => s.proj(92 + (i % 4) * 14, GY - 10 - (i % 3) * 13, 56 + i * 16, GY - 4, 24 + i, 50 + i * 2, shape('block', '', i), { arc: 16 + (i % 3) * 8, stay: 94 })).join('') + s.puff(120, GY, '#8D8798', 26, 60, { n: 6, sp: 14, dy: -14 })));
   sc(/ZhuQingTing001_Wind$/, '飞行风圈 · 循环', c => mk(2, 1, [[0, '竹蜻蜓飞行时旋翼下方的风圈']], s =>
     hero(120, { ghost: true, dark: 1, y: GY - 16, tag: false, onHead: PR.copter(1), armF: st('rotate(-24deg)'), armB: st('rotate(24deg)') }) + s.ring(121, GY - 90, '#EDE7DA', 0, 60, { rx: 34, ry: 7, w: 2 }) + s.ring(121, GY - 90, '#EDE7DA', 50, 100, { rx: 34, ry: 7, w: 2 }) +
     flow(121, GY - 88, '#EDE7DA', { n: 6, len: 26, dir: 1.57, spread: 1.4, dur: .8, r: 1.3, jx: 14 }) + hl(198, 26, '风圈', [154, GY - 90])));
-  sc(/MoFaXianNvBang001_Beam$/, '星光光束', c => mk(2.8, 1, [[0, '挥棒'], [20, '星光光束射出'], [60, '照到目标']], s => {
-    const m = tipAt(34, -78, 30);
-    return s.ghost(34, { holdF: PR.wand, armF: st('rotate(-78deg)'), armB: st('rotate(16deg)') }) + s.ghost(206, { flip: 1, tag: '目标' }) + s.beam(+m[0], +m[1], 190 - m[0], 6, GD, 20, 86, { op: .75, grow: .45 }) +
-      s.show(24, 86, flow(+m[0], +m[1], [GD, '#fff'], { n: 8, len: 130, spread: .12, dur: .9, shape: 'star', r: 1.1 })) + s.dim(+m[0], 190, 139, '照射距离 6～9m');
-  }));
-  sc(/MoFaXianNvBang001_Shrink$/, '缩小星尘', c => mk(2.6, 1, [[0, '被光束照到'], [24, '「咻」缩小 0.4s'], [44, '星尘散开']], s =>
-    s.ghost(120, { tag: '目标', body: s.an(tf('0,24:scale(1)|40,90:scale(.4)|100:scale(1)')) }) + s.burst(120, SY, [GD, '#fff'], 26, 70, { n: 12, d: 44, shape: 'star' }) + s.ring(120, SY, GD, 24, 50, { rx: 40, w: 2 }) +
-    s.show(24, 60, arrow(176, SY - 34, 152, SY - 12, GD) + arrow(64, SY - 34, 88, SY - 12, GD))));
-  sc(/MoFaXianNvBang001_Grow$/, '恢复原大小', c => mk(2.6, 1, [[0, '缩小状态时间到'], [26, '变回原大小']], s =>
-    s.ghost(120, { tag: '目标', body: s.an(tf('0,26:scale(.4)|44,90:scale(1)|100:scale(.4)')) }) + s.burst(120, GY - 16, [GD, '#fff'], 26, 64, { n: 10, d: 40, dir: -1.57, spread: 2.6, shape: 'star' }) + s.ring(120, SY, GD, 26, 56, { rx: 40, w: 2 })));
+  sc(/(FangDaJing|SuoXiaoJing)001_Beam$/, '举镜 · 光束', c => {
+    const big = c.key === 'drumstick', color = big ? '#ffb84d' : '#75d6ff';
+    return mk(2.8,1,[[0,'镜心对准目标'],[20,big?'橙色光束向外扩散':'蓝色光束向内收束'],[60,'命中受照者']],s=>
+      s.ghost(35,{holdF:lensGrip(big),armF:st('rotate(-90deg)')}) + s.ghost(201,{flip:1,tag:'目标'})+
+      s.show(20,84,'<path d="'+(big?'M65 73L190 50V96Z':'M65 55L190 73L65 91Z')+'" fill="'+color+'" fill-opacity=".3" stroke="'+color+'" stroke-width="1.6"/>')+
+      s.beam(66,73,119,3,color,20,84,{op:.85,grow:.5})+s.dim(65,190,139,'最远 7.5 m')+hl(125,23,big?'＋ 扩散':'− 收束'));
+  });
+
+
+
+
+  sc(/SuoXiaoJing001_Shrink$/, '微缩光环', c => mk(2.6, 1, [[0, '被光束照到'], [24, '「咻」缩小 0.4s'], [44, '蓝光内收至 ×0.3']], s =>
+    s.ghost(120,{tag:'目标',body:s.an(tf('0,24:scale(1)|40,90:scale(.3)|100:scale(1)'))})+
+    at(120,GY-14,'<g'+s.an(tf('0,22:scale(1)|44,84:scale(.3)|100:scale(1)'))+'><ellipse cy="-24" rx="48" ry="44" fill="none" stroke="#77d5ff" stroke-width="3"/></g>')+
+    s.show(24, 60, arrow(176, SY - 34, 152, SY - 12, '#88daff') + arrow(64, SY - 34, 88, SY - 12, '#88daff'))));
+  sc(/SuoXiaoJing001_Grow$/, '恢复原大小', c => mk(2.6, 1, [[0, '到时或反向还原'], [26, '变回原大小']], s =>
+    s.ghost(120, { tag: '目标', body: s.an(tf('0,26:scale(.3)|44,90:scale(1)|100:scale(.3)')) }) + s.burst(120, GY - 16, ['#88daff', '#fff'], 26, 64, { n: 10, d: 40, dir: -1.57, spread: 2.6, shape: 'star' }) + s.ring(120, SY, '#88daff', 26, 56, { rx: 40, w: 2 })));
   sc(/^NS_Prop_LaoShiDianHua001_Ring$/, '响铃震动声波', c => mk(2, 1, [[0, '响铃时的震动声波 · 循环']], s =>
     '<g' + sub('abjit', .12) + '>' + at(120, GY, phone({ hsc: '#8D8798' }), 1.6) + '</g>' + [0, 1].map(i => '<path d="M' + (166 + i * 14) + ' ' + (GY - 62) + 'q14 22 0 44" fill="none" stroke="' + GD + '" stroke-width="2.6" stroke-linecap="round"' + sub('abpulse', .6, -i * .2) + '/><path d="M' + (74 - i * 14) + ' ' + (GY - 62) + 'q-14 22 0 44" fill="none" stroke="' + GD + '" stroke-width="2.6" stroke-linecap="round"' + sub('abpulse', .6, -i * .2) + '/>').join('') + hl(206, 24, '声波')));
   sc(/^NS_Prop_LaoShiDianHua001_Swallow$/, '吸入与烟雾', c => mk(3, 1, [[0, '张嘴'], [16, '吸入气流'], [56, '吞下 · 冒烟']], s =>
@@ -679,14 +691,14 @@
   sc(/HuZiYanJingMianJu001_Morph$/, '「砰」地变身', c => mk(2.8, 1, [[0, '主角'], [30, '「砰」烟雾爆开'], [40, '变成怪物']], s => morph(s, 1)));
   sc(/HuZiYanJingMianJu001_Revert$/, '「砰」地变回原形', c => mk(2.8, 1, [[0, '变身状态（时间到 / 变身血量打空）'], [30, '「砰」烟雾爆开'], [40, '变回原形']], s => morph(s, 0)));
   const fatBall = sty => '<circle cx="0" cy="-36" r="13" fill="#7A7390"' + sty + '/>';
-  sc(/SuYaTui001_Eat$/, '吃鸭腿碎屑', c => mk(2.4, 1, [[0, '咬下'], [20, '食物碎屑飞出']], s =>
-    s.ghost(120, { holdF: at(2, 2, PR.drum), armF: st('rotate(-138deg) scaleY(.72)') }) + s.burst(136, GY - 60, ['#8BC34A', '#C5E1A5'], 20, 60, { n: 9, d: 22, dir: .3, spread: 2.4, shape: 'bit' }) + s.show(20, 60, hl(190, 30, '碎屑'))));
-  sc(/SuYaTui001_Inflate$/, '膨胀气浪', c => mk(2.6, 1, [[0, '肚子鼓起'], [26, '膨胀瞬间气浪']], s =>
-    s.ghost(120, { onBody: fatBall(s.an(tf('0,22:scale(.6)|34,100:scale(2.4)'))), armF: st('rotate(-62deg)'), armB: st('rotate(62deg)') }) + s.ring(120, GY - 34, ['#EDE7DA', '#fff'], 26, 64, { n: 2, rx: 74, ry: 46, w: 3 }) + s.burst(120, GY - 34, '#EDE7DA', 26, 60, { n: 10, d: 64 }) + s.show(26, 64, hl(200, 22, '气浪'))));
-  sc(/SuYaTui001_Shield$/, '3s 无敌身体光效', c => mk(2.8, 1, [[0, '吃下后 3s 无敌 · 身体光效'], [40, '对手打上来被弹开（看得出打不动）']], s =>
+
+
+  sc(/FangDaJing001_Inflate$/, '膨胀气浪', c => mk(2.6, 1, [[0, '肚子鼓起'], [26, '膨胀瞬间气浪']], s =>
+    s.ghost(120, { onBody: fatBall(s.an(tf('0,22:scale(.6)|34,100:scale(2.4)'))), armF: st('rotate(-62deg)'), armB: st('rotate(62deg)') }) + s.ring(120, GY - 34, ['#ffab46', '#ffe7ac'], 26, 64, { n: 2, rx: 74, ry: 46, w: 3 }) + s.burst(120, GY - 34, '#EDE7DA', 26, 60, { n: 10, d: 64 }) + s.show(26, 64, hl(200, 22, '气浪'))));
+  sc(/FangDaJing001_Shield$/, '3s 无敌身体光效', c => mk(2.8, 1, [[0, '放大开始 3 秒无敌 · 身体光效'], [40, '对手打上来被弹开（看得出打不动）']], s =>
     '<ellipse cx="120" cy="' + (GY - 38) + '" rx="42" ry="46" fill="' + GD + '" fill-opacity=".16" stroke="' + GD + '" stroke-width="2.4"' + sub('abpulse', 1) + '/>' + s.ghost(120, { onBody: fatBall(st('scale(2.4)')), armF: st('rotate(-62deg)'), armB: st('rotate(62deg)') }) +
     s.proj(214, GY - 50, 166, GY - 44, 40, 54, '<path d="M0 0h14" stroke="#F04B2E" stroke-width="4" stroke-linecap="round"/>') + s.burst(164, GY - 44, [GD, '#fff'], 54, 76, { n: 7, d: 18, dir: 0, spread: 2.4, shape: 'star' }) + hl(200, 20, '无敌 3s')));
-  sc(/SuYaTui001_Deflate$/, '瘪回漏气', c => mk(2.6, 1, [[0, '球形状态'], [24, '漏气喷出'], [62, '瘪回']], s =>
+  sc(/FangDaJing001_Deflate$/, '瘪回漏气', c => mk(2.6, 1, [[0, '13 秒到时或反向还原'], [24, '漏气喷出'], [62, '瘪回']], s =>
     s.ghost(120, { onBody: fatBall(s.an(tf('0,24:scale(2.4)|62,100:scale(.6)'))), armF: s.an(tf('0,24:rotate(-62deg)|62,100:rotate(-12deg)')), armB: s.an(tf('0,24:rotate(62deg)|62,100:rotate(12deg)')) }) +
     s.show(24, 62, flow(92, GY - 34, '#EDE7DA', { n: 8, len: 60, dir: 3.14, spread: .5, dur: .6, shape: 'big', r: 2.6 }) + hl(40, 26, '漏气'))));
   sc(/YinShenDouPeng001_Smoke$/, '披上 / 现形烟雾', c => mk(2.8, 1, [[0, '披上斗篷'], [14, '烟雾包住身体'], [50, '身影隐去（现形时同款烟雾）']], s =>
@@ -750,9 +762,10 @@
     '<rect x="78" y="33" width="84" height="84" rx="12" fill="#3E3A46"/>' + pic(c.src, 90, 45, 60, 60) + '<rect x="78" y="33" width="84" height="84" rx="12" fill="none" stroke="#9FE8FF" stroke-width="4"/><rect x="78" y="33" width="84" height="84" rx="12" fill="none" stroke="#fff" stroke-width="4" pathLength="100" stroke-dasharray="18 82"' + lin('abdash100', 2.4) + '/>', { noGround: 1 }));
 
   /* ---------- 几个需要画出结构的模型 ---------- */
-  sc(/^SM_Prop_JiMuQiang001$/, 'L 型积木墙', c => mk(3, 0, [[0, '宽 3m、高 2m；一侧陡壁不能爬，一侧缓坡能走上去，顶上插小旗']], s =>
-    wall(76) + s.hero(196, { s: .5, tag: false, flip: 1 }) + lab(40, 34, '陡壁 · 不能爬', { to: [76, GY - 26], col: '#8A7C70' }) + lab(186, 44, '缓坡 · 能走上去', { to: [132, GY - 22], col: '#2A9E86' }) + lab(120, 16, '小旗', { to: [90, GY - 56], col: '#8A7C70' }) +
-    dim(76, 152, 139, '宽 3m') + '<path d="M66 ' + (GY - 44) + 'V' + GY + 'M63 ' + (GY - 44) + 'h6M63 ' + GY + 'h6" stroke="#9A8A79" stroke-width="1.2" fill="none"/>' + txt(62, GY - 4, '高 2m', { fs: 8, fill: '#9A8A79', anchor: 'end' }), { dyn: 0 }));
+  sc(/^SM_Prop_JiMuXiang001$/, '拼插玩具箱', c=>mk(3,0,[[0,'含凸点外廓 80 × 80 × 80，顶面平整可站立']],s=>
+    pic(ICON('blocks'),70,19,111,111)+dim(79,171,139,'80 × 80 × 80')+lab(43,28,'圆角凸点',{to:[103,44],col:'#b66e29'})+lab(202,86,'提手',{to:[151,84],col:'#317e79'}),{dyn:0}));
+
+
   sc(/^SM_Prop_JiMuKuai00\d$/, '积木散件', c => { const i = +c.n.slice(-1) - 1, col = BLOCKC[i % 4], o = 'fill="' + col + '" stroke="' + OUT + '" stroke-width="2" stroke-linejoin="round"';
     const b = ['<rect x="92" y="62" width="56" height="56" rx="4" ' + o + '/>', '<rect x="66" y="84" width="108" height="34" rx="4" ' + o + '/>', '<path d="M70 118H170L70 62Z" ' + o + '/>', '<path d="M68 118V72Q68 60 80 60H160Q172 60 172 72V118H146V96Q146 84 120 84Q94 84 94 96V118Z" ' + o + '/>'][i % 4];
     return mk(3, 0, [[0, ['方块', '长条', '斜坡', '拱形'][i % 4] + '（示意）']], s => b + [0, 1].map(k => '<circle cx="' + (i === 1 ? 96 + k * 48 : 108 + k * 24) + '" cy="' + (i === 1 ? 82 : 58) + '" r="5" ' + o + '/>').join(''), { dyn: 0, sig: c.n }); });
@@ -804,6 +817,11 @@
   function ui(n, a, src) {
     const s = n + ' ' + a.spec;
     const panel = (body, dk) => svg('<rect x="10" y="12" width="100" height="66" rx="8" fill="#2B2733" stroke="#5E5868"/>' + body, dk);
+    if (/LensTarget_/.test(n)) {
+      const [tag,col]=/Self$/.test(n)?['自己','#6ce4b1']:/Ally$/.test(n)?['队友','#87cfff']:['对手','#ff9480'];
+      return [panel('<circle cx="40" cy="45" r="21" stroke="'+col+'" stroke-width="2.5" fill="#433a50"/>'+img(src,24,29,32,32)+txt(83,49,tag,{fs:12,fw:700,fill:col})),0,tag+'预选'];
+    }
+    if (/LensReticle/.test(n)) return [panel('<circle cx="60" cy="45" r="22" stroke="#ffdd90" stroke-width="2.5" stroke-dasharray="26 8" fill="none"/>'+img(src,44,29,32,32)),0,'预选准星'];
     if (/WeaponSlot/.test(n)) return [svg('<rect x="34" y="16" width="52" height="52" rx="8" fill="#3E3A46" stroke="' + (/Select/.test(n) ? '#FFC93C' : '#5E5868') + '" stroke-width="' + (/Select/.test(n) ? 3 : 1.5) + '"' + (/Select/.test(n) ? A('flash', 1.2) : '') + '/>' + img(src, 38, 20, 44, 44)), /Select/.test(n) ? 1 : 0, /Select/.test(n) ? '选中态（金框闪）' : '底板（无品质色）'];
     if (/EnergyBean/.test(n)) return [svg('<circle cx="60" cy="38" r="9" fill="#F7F1E6" stroke="#3E332A" stroke-width="2"/>' + [48, 72].map(x => '<circle cx="' + x + '" cy="18" r="5" fill="' + (/On/.test(n) ? '#4FE3FF' : '#8A8494') + '"' + (/On/.test(n) ? A('flash', 1) : '') + '/>').join('') + '<path d="M60 47V70" stroke="#3E332A" stroke-width="3"/>'), /On/.test(n) ? 1 : 0, /On/.test(n) ? '亮起' : '未亮（头顶 2 颗）'];
     if (/Ring/.test(n)) return [panel('<circle cx="60" cy="45" r="20" fill="none" stroke="#5E5868" stroke-width="6"/><circle cx="60" cy="45" r="20" fill="none" stroke="' + (/Tap/.test(n) ? '#9FD8FF' : '#FFC93C') + '" stroke-width="6" stroke-dasharray="126" transform="rotate(-90 60 45)" style="animation:aa-ring-fill 3s linear infinite"/>' + img(src, 48, 33, 24, 24)), 1, /Tap/.test(n) ? '连点进度环' : '剩余时长环'];
