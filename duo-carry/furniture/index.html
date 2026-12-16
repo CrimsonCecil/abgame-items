@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="ABGame 双人搬家具 V0.3 交互需求。队友求助、单人踩圈触发双人撤离、共用 10 秒倒计时和一人一份的成功结算演示。">
-<meta name="color-scheme" content="light"><link rel="icon" href="../../favicon-192.png"><title>ABGame 双人搬家具 · 协作撤离需求图解 V0.3</title>
+<meta name="description" content="ABGame 双人搬家具 V0.4 交互需求。演示合抬读秒、一人松手后双方重新计时、单人携家具撤离及重新合抬。">
+<meta name="color-scheme" content="light"><link rel="icon" href="../../favicon-192.png"><title>ABGame 双人搬家具 · 协作撤离需求图解 V0.4</title>
 <style>
 :root{--ink:#302621;--muted:#715f50;--mint:#0d705c;--tan:#f5ecdd;--paper:#fffaf1;--line:#dfcfb8;--amber:#ffcc63;--red:#ae422f;--navy:#162f3a;--elev:0 4px 0 #a6825520}
 *{box-sizing:border-box}
@@ -129,7 +129,7 @@ details[open] summary:after{content:"−"}
 .zoneControl{display:flex;align-items:center;gap:12px;margin:14px 3px 3px;font-size:14px;font-weight:700;color:#574634}
 .zoneControl input{accent-color:#13735f;flex:1;min-width:60px}.zoneControl button{white-space:nowrap}
 @media(max-width:600px){.zoneControl{font-size:12px;gap:7px}.zoneControl button{padding:6px 9px}}
-@page{size:A4;margin:13mm 14mm 14mm;@bottom-left{content:'ABGame    /    双人搬家具    V0.3';font:9pt 'Microsoft YaHei';color:#766654}@bottom-right{content:counter(page) '   /   ' counter(pages);font:9pt Consolas;color:#766654}}
+@page{size:A4;margin:13mm 14mm 14mm;@bottom-left{content:'ABGame    /    双人搬家具    V0.4';font:9pt 'Microsoft YaHei';color:#766654}@bottom-right{content:counter(page) '   /   ' counter(pages);font:9pt Consolas;color:#766654}}
 @media print{
  *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
  body{background:white;font-size:10pt}body>header,main{display:none!important}
@@ -185,6 +185,29 @@ details[open] summary:after{content:"−"}
 @media(max-width:740px){.introGrid{grid-template-columns:1fr}.introGrid figure{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:center}.introGrid figcaption b{font-size:14px}.introGrid figcaption span{font-size:12px}.introGrid figcaption{padding:7px 10px}.beats{grid-template-columns:1fr}.beats>div{padding:5px 10px;gap:10px}.beats svg{width:39px;height:40px}.beats b{font-size:14px}.beats small{font-size:13px}.hudPair>div{gap:5px}.hudPair small{font-size:12px}.zmeter b{font-size:14px}.switch button{padding:7px 9px}.navlinks a{padding:6px 8px}#zs{width:100%}#zs button{flex:1;padding:8px 5px}.rsActions button{padding:7px 13px}}
 @media(max-width:395px){.switch button{padding:6px 8px}.zmeter strong{font-size:18px}.zmeter{gap:6px;padding:7px 10px}.hudPair{gap:6px}.zmeter b,.hudPair b{font-size:13px}.hudPair>div{grid-template-columns:29px auto}.hudPair svg{width:29px}.navlinks a{padding:6px 7px}.introGrid figcaption{padding:6px}.introGrid figcaption b{font-size:13px}#helpSteps b em{font-size:12px;margin-right:4px}.rsActions button{font-size:13px;padding:7px 10px}.zoneControl{gap:5px}.zoneControl button{padding:6px 7px}}
 @media print{.printPage:last-child .pair{width:100%}.printPage svg{overflow:hidden}.printPage .pair figcaption{padding:4pt 7pt}.printPage p{line-height:1.5}.printPage .three figcaption{line-height:1.4}}
+.edgeLink{font-size:14px;font-weight:700;margin-left:8px;display:inline-block}
+.resetGuide{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:0;margin:0 0 16px;border:1px solid #d7c8af;background:#fff9ef;border-radius:16px;counter-reset:rule;overflow:hidden}
+.resetGuide li{padding:15px 18px;display:grid;grid-template-columns:auto 1fr;align-content:start;gap:4px 10px}
+.resetGuide li+li{border-left:1px dashed #d7c8af}
+.resetGuide li:before{counter-increment:rule;content:counter(rule);font:700 14px/26px Consolas;background:#f6dfae;color:#644419;text-align:center;border-radius:50%;width:26px;height:26px;align-self:start;grid-row:1/3}
+#zone.split #viewKey{display:none}
+.resetGuide b{color:#175c4e}.resetGuide span{color:#67533f;font-size:14px}
+.zoneActions,#grips,.arrivalHead{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.zoneActions,.arrivalHead{justify-content:space-between;margin-top:12px}
+.zoneActions button{font-size:14px;padding:9px 15px}
+.zoneActions .finish{background:#115f50;border-color:#0e5648;color:white}
+.zoneActions button:not(:disabled):hover{box-shadow:0 2px 0 #977c57}
+.zoneActions button:disabled{opacity:.52;cursor:default}
+#arrival{border:1px solid #d7c8af;width:min(920px,95vw);max-width:none;padding:18px;background:#fff9ef;color:var(--ink);border-radius:20px;box-shadow:0 20px 70px #0a16264f}
+#arrival::backdrop{background:#101c25a1}
+#arrivalArt{display:block;width:100%;border-radius:13px;overflow:hidden}
+.arrivalHead{margin:0 0 13px}.arrivalHead b{font-size:18px}
+#arrival .rsActions{justify-content:flex-end;margin-top:12px}
+#zTime,.hudPair small{font-variant-numeric:tabular-nums}
+@media(max-width:840px){.resetGuide li{padding:12px;gap:3px 6px}.resetGuide span{font-size:13px}.resetGuide b{font-size:14px}}
+@media(max-width:740px){.resetGuide{grid-template-columns:1fr}.resetGuide li+li{border:0;border-top:1px dashed #d7c8af}.resetGuide li{padding:10px 12px;gap:1px 8px}.zoneActions button{padding:8px 10px;font-size:13px}#grips{gap:6px}.zoneActions .finish{width:100%}#arrival{padding:10px}.arrivalHead b{font-size:15px}#arrival .rsActions{justify-content:center}.edgeLink{margin:0}.hudPair small{line-height:1.48}.hudPair>div{padding:7px 5px}#result .switch{max-width:100%;flex-wrap:wrap}#result .switch button{padding:6px 9px}}
+@media(max-width:365px){#zs{display:grid;grid-template-columns:1fr 1fr}.hudPair>div{display:block}.hudPair svg{display:none}#grips .plain{padding:7px}.zoneActions{gap:6px}}
+@media print{.printPage:last-child .pair{gap:9pt}.printPage:last-child .three{gap:7pt}.printPage:last-child .edgePaper{padding:7pt 10pt;margin-top:8pt;font-size:9.4pt;line-height:1.5;border-radius:6pt;background:#f7efdf}.edgePaper b{color:#185848}}
 </style></head><body>
 <svg aria-hidden="true" width="0" height="0" style="position:absolute;overflow:hidden"><defs>
 <g id="chest"><rect x="-16" y="-20" width="32" height="20" rx="3" fill="#D8941A" stroke="#2C241E" stroke-width="2.5"/><rect x="-16" y="-26" width="32" height="9" rx="3" fill="#F2B53A" stroke="#2C241E" stroke-width="2.5"/><rect x="-4" y="-16" width="8" height="7" rx="1.5" fill="#FFE27A" stroke="#2C241E" stroke-width="1.6"/></g>
@@ -264,7 +287,7 @@ details[open] summary:after{content:"−"}
 <div class="navlinks"><a href="#top" class="on">全程</a><a href="#invite">求助</a><a href="#circleUI">读秒</a><a href="#result">结算</a><a href="#clips">动作</a><a href="#spec">验收</a></div>
 <div class="tools"><button id="freeze">暂停全部动图</button><button id="print">打印图解</button></div></nav></header>
 <main class="wrap" id="top">
-<div class="title"><div><h1>双人搬家具<span class="ver">V0.3 · 协作撤离</span></h1><p>两人抬稳，<strong>一人踩圈</strong>就开始读秒。坚持 <strong>10 秒</strong>一起撤离，家具<strong>一人一份</strong>。</p></div>
+<div class="title"><div><h1>双人搬家具<span class="ver">V0.4 · 协作撤离</span></h1><p>两人抬稳，<strong>一人踩圈</strong>就开始读秒。保持 <strong>10 秒</strong>，两人各得一件。<a class="edgeLink" href="#circleUI">中途松手怎么办？↓</a></p></div>
 <div class="mode" aria-label="播放方式"><button id="auto" aria-pressed="true">▶ 看完整动图</button><button id="manual" aria-pressed="false">自己点一遍</button></div></div>
 <div class="showcase">
 <div class="player">
@@ -343,7 +366,7 @@ details[open] summary:after{content:"−"}
 <button class="step" data-scene="5"><span class="num">06</span><span>一人踩圈<small>保持合抬，共用 10 秒</small></span><svg viewBox="0 0 56 56" aria-hidden="true"><g stroke="#433327" stroke-width="3" stroke-linecap="round"><circle cx="28" cy="31" r="19" fill="#80dbc1"/><circle cx="28" cy="31" r="14" fill="#fffcf5" stroke="none"/><path d="M28 19v12l8 5M22 5h12m-6 0v6m11 5 5-6" fill="none"/></g></svg></button>
 <button class="step" data-scene="6"><span class="num">07</span><span>撤离成功<small>两人各得一个大衣柜</small></span><svg viewBox="0 0 56 56" aria-hidden="true"><use href="#cab" transform="translate(28 28) scale(.39)"/></svg></button>
 </div></div>
-<div class="footline"><b id="hint">跟着手指看操作，也能直接点画面里的按钮。</b><span class="downloads"><a href="./guide-v0.3.pdf" download="ABGame_双人搬家具_两页图解_V0.3.pdf">↓　两页图解 PDF</a><a href="./walkthrough-v0.3.gif" download="ABGame_双人搬家具_协作撤离演示_V0.3.gif">↓　全程 GIF · 36 秒</a></span></div>
+<div class="footline"><b id="hint">跟着手指看操作，也能直接点画面里的按钮。</b><span class="downloads"><a href="./guide-v0.4.pdf" download="ABGame_双人搬家具_两页图解_V0.4.pdf">↓　两页图解 PDF</a><a href="./walkthrough-v0.3.gif" download="ABGame_双人搬家具_协作撤离演示_V0.3.gif">↓　双人主流程 GIF · 36 秒</a></span></div>
 <section id="invite">
 <div class="sec"><h2><i>01</i>我点「来帮忙」，队友看到什么？</h2><div class="extraDemo"><a href="./invite-v0.3.gif" download="ABGame_双人搬家具_队友收到求助_V0.3.gif">↓　求助动图</a><button class="plain" id="watchHelp">▶ 看小猪视角</button></div></div>
 <div class="introGrid" id="helpSteps">
@@ -352,15 +375,20 @@ details[open] summary:after{content:"−"}
 <figure><figcaption><b><em>03</em>接住空把手</b><span>靠近后点「一起抬」。两端有人就显示 2/2，求助标记消失。</span></figcaption></figure>
 </div></section>
 <section id="circleUI">
-<div class="sec"><h2><i>02</i>只踩进一个人，也读秒</h2>
+<div class="sec"><h2><i>02</i>撤离读秒与中途松手</h2>
 <div class="switch" id="zs" aria-label="切换模拟场景"><button data-zone="0">都在圈外</button><button data-zone="1">一人进圈</button><button data-zone="2">两人进圈</button><button data-zone="3">中途松手</button></div></div>
+<ol class="resetGuide" aria-label="一人松手后的三条规则">
+<li><b>松手，双方重计</b><span>即便只剩 1 秒，也要作废原进度。松手者在圈内改读普通撤离。</span></li>
+<li><b>没人接手，单人带回</b><span>仍握住家具的人在圈内读满 10 秒，单独获得 ×1，只弹单人家具页。</span></li>
+<li><b>有人接手，重新合抬</b><span>原搭档或新搭档握稳空端，当前两人共用新的 10 秒。</span></li>
+</ol>
 <div class="panel duo">
 <svg id="zone" viewBox="0 0 540 255" role="img" aria-label="撤离圈俯视图，拖动滑杆，观察合抬时任意一人进圈的效果">
 <rect width="540" height="255" fill="url(#floor)"/><rect width="540" height="255" fill="url(#light)"/>
 <circle cx="358" cy="126" r="113" fill="#46d9b0" fill-opacity=".29" stroke="#9dffd8" stroke-width="3"/><circle cx="358" cy="126" r="103" fill="none" stroke="#a1fce3" stroke-width="2" stroke-dasharray="6 5"/>
-<text x="358" y="53" fill="#d3ffed" font-size="17" text-anchor="middle">撤离圈</text>
+<text id="zoneName" x="358" y="53" fill="#d3ffed" font-size="17" text-anchor="middle">撤离圈</text>
 <path d="M22 133H423" fill="none" stroke="#ffd77f" stroke-width="2" stroke-dasharray="8 9" opacity=".57"/>
-<g transform="translate(75 38)"><rect x="-56" y="-18" width="112" height="36" rx="15" stroke="#849fac" fill="#0d2836"/><text font-size="16" text-anchor="middle" y="6" fill="#ffe6a3">俯视示意</text></g>
+<g id="viewKey" transform="translate(75 38)"><rect x="-56" y="-18" width="112" height="36" rx="15" stroke="#849fac" fill="#0d2836"/><text font-size="16" text-anchor="middle" y="6" fill="#ffe6a3">俯视示意</text></g>
 <g id="moveSet">
 <path id="handles" d="M-67 133H67" stroke="#dfa455" stroke-width="9"/>
 <g id="tinyCab"><rect x="-44" y="106" width="88" height="54" fill="#cc8042" stroke="#38251b" stroke-width="3" rx="7"/><rect x="-37" y="112" width="74" height="42" fill="#e7a754" stroke="#a55e2c" stroke-width="2.5" rx="5"/><path d="M0 111v44M-9 133h4m10 0h4" fill="none" stroke="#784b25" stroke-width="3"/></g>
@@ -377,15 +405,29 @@ details[open] summary:after{content:"−"}
 <div id="zbar"><div id="zfill"></div></div>
 <p id="zoneLine" aria-live="polite"></p>
 </div></div>
-<div class="zoneControl"><span>圈外</span><input type="range" id="zslider" min="0" max="100" step="1" value="39" aria-label="左右拖动合抬的家具"><span>圈内</span><button class="plain" id="relay">小鱼接手</button><button class="plain" id="rezone">↺ 重演</button></div></section>
+<div class="zoneControl"><span>圈外</span><input type="range" id="zslider" min="0" max="100" step="1" value="34" aria-label="拖动家具和持握者进出撤离圈"><span>圈内</span><button class="plain" id="rezone">↺ 重演</button></div>
+<div class="zoneActions">
+<div id="grips"><button class="plain" id="dropR">兔子松手</button><button class="plain" id="dropP">小猪松手</button><button class="plain" id="retake" hidden>原搭档重抬</button><button class="plain" id="relay">小鱼接手</button><button class="plain" id="letGo" hidden>最后一人放下</button></div>
+<button class="plain finish" id="finishZone">快进至读秒结束 →</button>
+</div>
+<p id="former" hidden style="font-size:14px;margin-top:8px;color:var(--muted)"></p>
+<dialog id="arrival" aria-labelledby="arrivalTitle">
+<div class="arrivalHead"><b id="arrivalTitle">家具撤离结果</b><button class="plain" id="closeArrival">返回演示 ×</button></div>
+<svg viewBox="0 0 1000 441" id="arrivalArt" role="group" aria-label="撤离成功页，可查看家具详情或继续"></svg>
+<div class="rsActions"><button class="plain" id="aDetail">查看详情</button><button class="plain go" id="aNext">继续 →</button></div>
+</dialog></section>
 <section id="result">
-<div class="sec"><h2><i>03</i>撤离成功，两人各一份</h2><div class="extraDemo"><a href="./results-v0.3.gif" download="ABGame_双人搬家具_撤离成功双视角_V0.3.gif">↓　双视角动图</a><div class="switch" aria-label="切换结算视角"><button id="asR">① 兔子看</button><button id="asP">② 小猪看</button></div></div></div>
+<div class="sec"><h2><i>03</i>撤离成功，谁带回了家具？</h2><div class="extraDemo"><a href="./results-v0.3.gif" download="ABGame_双人搬家具_撤离成功双视角_V0.3.gif">↓　双人结算动图</a><div class="switch" aria-label="切换结算视角"><button id="asR">双人 · 兔子</button><button id="asP">双人 · 小猪</button><button id="asSolo">单人带回</button></div></div></div>
 <div class="panel resultGrid">
-<svg id="successPreview" viewBox="0 0 1000 441" role="group" aria-label="合抬成功结算演示，可点衣柜查看去向，点继续进入物品转移页"></svg>
-<div><div class="beats">
+<svg id="successPreview" viewBox="0 0 1000 441" role="group" aria-label="家具撤离结算演示，可点衣柜查看去向，点继续进入物品转移页"></svg>
+<div><div class="beats" id="pairBeats">
 <div><svg viewBox="0 0 56 56"><use href="#duoIcons" transform="translate(28 30) scale(.91)"/></svg><div><b>双人协作 · 一人一份</b><small>两人头像同时亮起，显示搭档名字。</small></div></div>
 <div><svg viewBox="0 0 56 56"><use href="#cab" transform="translate(28 28) scale(.4)"/></svg><div><b>一件衣柜飞向两人</b><small>各自亮出 ×1。点衣柜看获得详情。</small></div></div>
 <div><svg viewBox="0 0 56 56"><use href="#room" transform="translate(0 8) scale(.185)"/><use href="#cab" transform="translate(28 31) scale(.24)"/></svg><div><b>直接送到各自店铺</b><small>点「继续」进入物品转移页，家具已到账。</small></div></div></div>
+<div class="beats" id="soloBeats" hidden>
+<div><svg viewBox="0 0 56 56" aria-hidden="true"><use href="#icop" transform="translate(28 29) scale(.65)"/></svg><div><b>只显示持握者本人</b><small>单人家具页替代双人页，无搭档头像。</small></div></div>
+<div><svg viewBox="0 0 56 56" aria-hidden="true"><use href="#cab" transform="translate(28 28) scale(.4)"/></svg><div><b>大衣柜 ×1</b><small>一件家具归本人，松手者不分得家具。</small></div></div>
+<div><svg viewBox="0 0 56 56" aria-hidden="true"><use href="#room" transform="translate(0 8) scale(.185)"/><use href="#cab" transform="translate(28 31) scale(.24)"/></svg><div><b>直接送到你的店铺</b><small>进入物品转移页后，仍可查看「单人带回」。</small></div></div></div>
 <div class="rsActions"><button class="plain" id="rReplay">↺ 重播</button><button class="plain" id="rDetail">查看详情</button><button class="plain go" id="rNext">继续 →</button></div></div></div>
 </section>
 <section id="clips">
@@ -401,34 +443,76 @@ details[open] summary:after{content:"−"}
 <p><b>求助结束</b>发起人松手或离线、家具失效或已满员，立即撤掉提示和标记。超时只收标记，仍能直接靠近加入。「来帮忙」仅通知队友，不锁定接手人。</p>
 <p><b>示意数值</b>求助条 3 秒、标记 10 秒、距离和对齐时间为试玩建议。地点、距离、收益和背包数值均为示例。动图为静音交互示意。</p>
 </div></details>
-<details><summary>共用 10 秒　何时继续、清零、完成</summary><div class="notes">
+<details><summary>合抬、松手与重新接手　撤离如何计时</summary><div class="notes">
 <p><b>起算条件</b>两名不同玩家握稳同一件家具，两人均可使用该开放撤离圈。任一人的脚底进入圈内就触发，压线算进入。沿用既有撤离点、同层检测与时长配置，当前 10 秒。家具中心和另一人都可留在圈外。</p>
-<p><b>两端同步</b>两人的个人撤离 UI 切到同一个结束时刻。本局时间下方只显示一条「家具图标 · 合抬撤离中 · 10s」。图标外圈随剩余秒数缩短，最后 3 秒高亮。无须再点按，原「放下」保留。</p>
+<p><b>两端同步</b>合抬读秒取代个人进度，两端共用同一个结束时刻。本局时间下方只显示一条「家具图标 · 合抬撤离中 · 10s」。图标外圈随剩余秒数缩短，最后 3 秒高亮。无须再点按，原「放下」保留。</p>
 <p><b>换人踩线</b>同一圈、同一件、同一对搬运者，只要至少一人在圈内，换脚、另一人进圈或退到圈外都沿用原时间。不能将两个出口的时间相加。多个圈重叠优先维持当前有效圈。</p>
 <p><b>零人踩圈</b>两人都离开、撤离点关闭或切换出口，本次读秒清零，撤掉家具读秒条。保留合抬，提示「回到撤离圈，重新读秒」。再次满足条件从 10 秒开始。</p>
-<p><b>任一人松手</b>中断合抬，家具落地。两端提示「合抬中断，家具留在原地」。仍在圈内的人恢复普通撤离，按本人连续在圈时间计算。圈外者不撤。单拖、落地、普通队伍撤离均不发家具。</p>
-<p><b>中途合抬或更换搭档</b>先单人踩圈再合抬，或松手重抬、换人接手，满足条件后重新计满 10 秒。合抬期间暂停个人撤离完成判定，不能借用已有的个人进度提前带出家具。</p>
-<p><b>归零同一刻复核</b>服务端先处理本帧受击、出圈、关点和终局，再验持握双方、家具实例、同圈有效性与结束时刻。全满足才同时提交两人撤离成功和两份家具奖励，场内人物与家具同步退场。</p>
-<p><b>避免重复发放</b>按对局和家具实例仅提交一次，记录本次两名持有人。每名持有人按奖励类型去重。成功前断线按松手处理，成功后断线重连取原结果，发放失败显示「发放中」并重试。</p>
+<p><b>一人松手 · 两边从零开始</b>合抬撤离已在读秒时，一端松开，立即作废双方原进度和旧结束时刻。家具仍由另一端握住，空端可接手。两端提示「合抬中断，撤离重新计时」。即使只剩 1 秒，也不能沿用。</p>
+<p><b>松手者 · 普通撤离</b>留在有效圈内，重新读普通撤离的完整 10 秒；在圈外则没有计时。普通撤离时不发家具，也不弹家具成功页。另一人完成撤离不会把他一起带走。</p>
+<p><b>持握者 · 单人带回</b>在有效圈内持续握住同一件家具，显示「单人带回中 · 10s」。若无人接手，读满后正常撤离，大衣柜 ×1 直接进本人店铺。用单人家具成功页替代双人页，只弹一次。</p>
+<p><b>原搭档重抬 / 第三人接手</b>以服务端确认握稳空端为准。先取消持握者的单人家具计时和接手人的个人计时，当前两人满足同圈条件后共用全新 10 秒。其他人的普通撤离独立进行。仅靠近、点按失败不重置。</p>
+<p><b>先踩圈、再加入合抬</b>任一人已有的普通撤离进度都不能抵扣合抬时间。双人读秒中暂停个人完成判定，不能同时结算普通撤离与家具撤离。</p>
+<p><b>断线与重连</b>成功提交前断线按该端松手处理，断线者失去握把，不自动发家具。重连后需重新握稳空端才算接手。成功已提交则读取原结算，不重新占位或触发重计。</p>
+<p><b>最后一端也放下</b>家具落地，取消家具撤离，不发家具。仍在圈内的原持握者从头读普通撤离。另一名已松手者的独立计时不受影响。再次抬起不可取回旧进度。</p>
+<p><b>结束时复核与去重</b>每次换人或重开记录新计时。先核对服务器上的本轮持握者、家具、有效圈和截止时间，旧读秒回调一律丢弃。按对局与家具实例锁定一次结果；仅对最终一人或两人各发一次。成功后重连取原结果，失败显示「发放中」并重试。</p>
 </div></details>
-<details><summary>成功页　动效、提示与物品去向</summary><div class="notes">
-<p><b>进入撤离成功页</b>沿用原成功过场和「我的收益」，在收益与「继续」之间插入协作卡。没有合抬成功记录时收起整块。两端各自用「你」称呼本人，保留搭档的队伍编号、头像和昵称。</p>
-<p><b>0 ～ 0.6 秒 · 两人同时亮相</b>「撤离成功」印章落下。头像亮起，衣柜从画面中间弹出，展示「你和 ② 小猪合力搬回了大衣柜！」。搭档看见「你和 ① 兔子合力搬回了大衣柜！」。</p>
-<p><b>0.6 ～ 1.6 秒 · 一人一份</b>中心柜子发光，两枚图标分别沿弧线飞向两人，落位弹出 ×1，播一次清脆入账音。保留「双人协作 · 一人一份」和「已送至各自店铺」，直至离开成功页。</p>
-<p><b>点图标查看，点继续离开</b>点家具看本人的数量、搭档和去向，关闭回到成功页。「继续」始终可用，可跳过演出。转移页顶部保留本人的「合作带回」小条，无需领取。返回、重看、跳过均不重复发放。转移页仅演示家具提示与查看，普通物资沿用现有交互。</p>
-<p><b>家具成品 ×1 / 人</b>两名最终搬运者各自的店铺家具列表增加一件，同款累加。家具不占背包、仓库，不计入带出价值。背包已满或未点「一键转移」也可以获得。</p>
+<details open id="edgeCases"><summary>中途松手　以还剩 1 秒为例</summary><div class="notes">
+<p><b>兔子松手，小猪在圈内</b>从「合抬 1s」切成「小猪单人带回 10s」。兔子在圈内也重新读普通 10s，圈外不读。到时只给小猪弹单人家具页。</p>
+<p><b>单人还剩 2 秒，小鱼接手</b>小猪的 2 秒立即作废，小猪和小鱼从 10 秒重新合抬读秒。成功后这两人各得 ×1，只弹双人家具页。原搭档兔子不再参与家具结算。</p>
+<p><b>待确认 · 松手的是唯一踩圈者</b>演示按持握者本人进圈才起算；离圈清零，再进圈重读 10 秒。松手者站在圈里不能替他读秒。</p>
+<p><b>待确认 · 从未合抬过</b>演示沿用原案：只有已触发合抬读秒、且另一端一直未松手，才允许单人带回。全程单拖或落地后独自再抬，不能带出家具。</p>
+<p><b>待确认 · 松手或接手与归零同一帧</b>建议沿用服务端先处理打断、出圈、关点和终局的顺序。结算提交前已确认松手或握稳新把手，就按新状态重计；已提交则保留原结果。以服务端为准，不以客户端动画或显示的 0 秒为准。</p>
+<p><b>待确认 · 反复接手拖延撤离</b>有人反复抬起、放下，可能让另一人一直走不了。建议保留每次成功接手必重计的规则，允许持握者选择「独自撤离」，暂时关闭空把手，选项本身不重置时间。</p>
+</div></details>
+<details><summary>成功页　单人与双人互斥、物品去向</summary><div class="notes">
+<p><b>只播本次结算对应的一页</b>沿用「撤离成功」「我的收益」和「继续」。以提交时的最终持握关系选页，不以踩圈人数选页。无家具奖励时直接走普通结果，不显示家具卡。</p>
+<p><b>单人页 · 单人带回家具</b>显示「你独自搬回了大衣柜！」。只亮本人头像，一件家具落位，显示 ×1 和「已送至你的店铺」。无搭档姓名、第二份奖励或双人文案。详情和物品转移页均显示「单人带回」。</p>
+<p><b>双人页 · 两人都未松手，或接手后读满</b>0～0.6 秒两人头像同时亮起；0.6～1.6 秒两枚家具图标飞向最终两人的头像，各显示 ×1。文案为「你和 ② 小猪合力搬回了大衣柜！」，名字按实际搭档替换。</p>
+<p><b>查看与跳过</b>点衣柜看数量、去向和本次获得方式；双人页还显示搭档。点「继续」可直接进入物品转移页。家具已到账，无需领取，重看或跳过都不再发放。</p>
+<p><b>家具成品 ×1 / 最终持握者</b>直接进各自店铺，同款累加。不占背包或仓库，不计带出价值；满包或未点「一键转移」也不影响获得。单人只发一件。</p>
 <p><b>与 P2 原案衔接 · 待评审</b>原案另含合作宝箱。建议两人撤离成功后各结算一份，物资走原奖励渠道，满包时保留待发记录。宝箱独立于本页家具 ×1，演示只表现家具。</p>
 </div></details>
 <details><summary>移动、打断与关卡条件</summary><div class="notes">
 <p><b>慢拖与合抬</b>单人 20% 步速，不能上台阶。双人用较慢基础步速 × 70% × 两个世界方向输入的平均值。仅一人满推时为 35%。反向原地扭动，持续 0.6 秒提示「往同一边推」。</p>
 <p><b>移动限制</b>可转镜头、看地图、标记。占手时禁用跑跳、技能、使用道具、开包和互动表演。按原视角移动，转弯时家具与两人一起检测碰撞，遇阻可后退，不穿墙。</p>
-<p><b>两端一起松手</b>点「放下」、受击、倒地、控制、强制位移、接听传送、变怪或离线均中断。回到最近合法落点，失败则回预设安全点。家具无损，落地不挡人，不随玩家传送。</p>
+<p><b>整件落地</b>最后一端也松手、双方同时放下，或未进入撤离读秒就中断合抬，按落地处理。受击、倒地、控制、强制位移、接听传送、变怪或离线沿用原打断条件。回到最近合法落点，失败则回预设安全点。家具无损，落地不挡人，不随玩家传送。</p>
 <p><b>投放与参与</b>每图先在支线投放 1 件，建议搬运路线不超过 25 m。验证双人碰撞与转弯空间。沿用现有撤离圈，开启后指向共同可用出口。跨队接手沿用上版建议，须两人均有该出口资格。</p>
 </div></details>
-<details><summary>20 条验收用例</summary><ol class="qa"><li>隔墙无「抬」，同层靠近空把手才出现。</li><li>兔子点「来帮忙」，小猪收到人名、地点、家具、距离及标记。</li><li>小猪不操作，提示收起，仍可自由行动。</li><li>兔子拖动时标记更新，松手后求助清除。</li><li>同一端两人抢位，只允许一人加入。</li><li>合抬后求助消失，出现 2/2，保留「放下」。</li><li>单拖或圈内落地，普通撤离不带出家具。</li><li>仅小猪压线，兔子与家具中心在外，两端同显 10s。</li><li>仅兔子进圈，同样触发，无额外确认。</li><li>剩 6 秒另一人进圈，维持 6 秒。</li><li>交替踩圈始终有人，计时连续。</li><li>两人都离开再进，恢复 10 秒。</li><li>关点或换出口，旧读秒作废。</li><li>剩 1 秒松手或受击，家具留场，无家具奖励。</li><li>小鱼接手重新计时，原搭档无份。</li><li>归零时仅一人踩圈且合抬有效，两人和衣柜一起撤离。</li><li>双方成功页各显示对方昵称，两端均显示两份独立 ×1。</li><li>满包、满仓、已有同款，每人仍只新增一件。</li><li>跳过动画、反复查看或重连不重复入账。</li><li>普通撤离玩家和其他队员不显示合抬协作卡。</li></ol></details>
+<details><summary>29 条验收用例</summary><ol class="qa">
+<li>隔墙无「抬」，同层靠近空把手才出现。</li>
+<li>兔子点「来帮忙」，小猪收到人名、地点、家具、距离及标记。</li>
+<li>小猪不操作，提示收起，仍可自由行动。</li>
+<li>兔子拖动时标记更新，松手后求助清除。</li>
+<li>同一端两人抢位，只允许一人加入。</li>
+<li>合抬后求助消失，出现 2/2，保留「放下」。</li>
+<li>家具无人持握时留在局内，普通撤离不发家具。</li>
+<li>仅小猪压线，兔子与家具中心在外，两端同显 10s。</li>
+<li>仅兔子进圈，同样触发，无额外确认。</li>
+<li>剩 6 秒另一人进圈，维持 6 秒。</li>
+<li>交替踩圈始终有人，计时连续。</li>
+<li>两人都离开再进，恢复 10 秒。</li>
+<li>关点或换出口，旧读秒作废。</li>
+<li>仅兔子松手，原合抬剩 1 秒立即作废；小猪留圈，单人带回从 10 秒起算。</li>
+<li>双方都在圈内，小猪松手后普通撤离和兔子单人带回各从 10 秒开始。</li>
+<li>没人接手时，持握者读满只弹单人家具页，店铺只增加 ×1。</li>
+<li>松手者正常撤离时无家具卡、无家具奖励；在圈外不会被带走。</li>
+<li>单人页面点详情、继续、返回，均无搭档或双份文案，不补播双人页。</li>
+<li>原搭档在单人剩 1 秒时重新握稳，双方重读 10 秒，旧单人回调不结算。</li>
+<li>第三人接手，最终两人读满各得一份；前搭档的普通计时独立。</li>
+<li>仅靠近、接手失败或同一请求重发，计时不重置。</li>
+<li>两人同时松手或最后一端再放下，家具留场，旧家具计时不能结算。</li>
+<li>重复松手、接手、再松手，每次有效变更均从头读秒，最多结算一次。</li>
+<li>单人持握期间关点或换出口，原进度失效，旧倒计时结束不发奖。</li>
+<li>归零时仅一人踩圈且合抬有效，两人和衣柜一起撤离。</li>
+<li>双方成功页各显示对方昵称，两端均显示两份独立 ×1。</li>
+<li>满包、满仓、已有同款，每人仍只新增一件。</li>
+<li>跳过动画、反复查看或重连不重复入账。</li>
+<li>普通撤离玩家和其他队员不显示合抬协作卡。</li>
+</ol></details>
 <details><summary>参考文档</summary><div class="refLinks"><a href="../">双人搬运玩法调研</a><a href="../../背包&amp;物品/V1.9/ABGame_物品&amp;背包系统需求文档_V1.9.html#d18">背包与撤离 V1.9</a><a href="../../互动/index.html#/duo-entry">互动动作 V0.5</a><a href="../../">ABGame 需求总览</a></div></details>
 </section>
-<div class="signature"><span>ABGame　/　P2 双人搬家具　·　2026.12.15　·　V0.3 交互评审稿</span><a href="#top">回到演示 ↑</a></div>
+<div class="signature"><span>ABGame　/　P2 双人搬家具　·　2026.12.16　·　V0.4 交互评审稿</span><a href="#top">回到演示 ↑</a></div>
 </main>
 <div id="paper" class="printOnly"></div>
 <script>
@@ -470,13 +554,13 @@ function tapAt(t,x,y,hit,from=.98,drag=0,visible=true){
 }
 
 // 两个结算视角和主片使用同一个演出。翻页、重播与查看都只改变演示状态。
-const identity={r:'① 兔子',p:'② 小猪'};
+const identity={r:'① 兔子',p:'② 小猪',f:'③ 小鱼'};
 const otherOf=k=>k==='r'?'p':'r';
 const resultArt=`<rect width="1000" height="445" fill="url(#resultBG)"/><path d="M0 96H1000M0 351H1000" stroke="#7bd4c2" stroke-opacity=".15" stroke-dasharray="6 9"/><path d="M0 0h208L0 366ZM1000 441H746l254-391Z" fill="#9aedc9" fill-opacity=".037"/>`;
 function actionBtn(action,x,y,label,width=162){
  return `<g data-act="${action}" tabindex="0" class="tap" role="button" aria-label="${label}" transform="translate(${x} ${y})"><rect x="${-width/2}" y="-25" width="${width}" height="53" rx="18" fill="#a3662c"/><rect x="${-width/2}" y="-29" width="${width}" height="52" rx="18" fill="url(#buttonFill)" stroke="#fff1c1" stroke-width="2.6"/><text y="6" font-size="24" fill="#432817" text-anchor="middle">${label}</text></g>`
 }
-function transferArt(){
+function transferArt(solo=false){
  const grids=[70,515].map((x,i)=>{
  const items=[['相机','相册','饮料','水晶','木材','玩偶'],['木材','饮料','玩偶','相册','水晶','相机']][i];
  const colors=['#336fa4','#734bb0','#269268','#5189ad','#97714c','#bd8535'];
@@ -492,11 +576,10 @@ function transferArt(){
  return `<g transform="translate(${17+(j%4)*99} ${62+82*Math.floor(j/4)})"><rect width="93" height="76" rx="8" fill="${item?colors[id]:'#102829'}" stroke="#87c3bd" stroke-opacity=".24"/>${item?'<text x="8" y="20" font-size="15">'+item+'</text><g transform="translate(48 48)">'+icons[item]+'</g>':''}</g>`}).join('');
  return `<g transform="translate(${x} 91)" fill="#effffa"><rect width="415" height="324" rx="18" fill="#112f32" stroke="#45716a" stroke-width="2"/><text x="22" y="40" font-size="24">${i?'仓库':'背包'}</text><text x="88" y="39" fill="#b3dfd6" font-size="19">${i?'46 / 200':'25 / 60'}</text><rect x="251" y="13" width="147" height="38" rx="17" fill="${i?'#a6e7cf':'#ffe290'}"/><text x="325" y="39" text-anchor="middle" font-size="19" fill="#23382d">${i?'整理':'一键转移'}</text>${cells}</g>`
  }).join('');
- return `${resultArt}<rect x="70" y="21" width="165" height="49" rx="14" fill="#ffac86"/><text font-size="26" fill="#2c1d18" x="99" y="54">撤离成功</text><g data-act="info" class="tap" tabindex="0" role="button" aria-label="查看家具详情"><rect x="258" y="17" width="596" height="57" rx="22" fill="#174942" stroke="#80d9b1" stroke-width="2"/><use href="#cab" transform="translate(298 45) scale(.36)"/><text font-size="22" x="338" y="53" fill="#fff6db">合作带回　大衣柜 ×1　·　已送至店铺</text><text x="765" y="53" font-size="20" fill="#a3f4d5">查看 ›</text></g><g data-act="back" class="tap" role="button" tabindex="0" aria-label="返回结算演示"><circle cx="908" cy="46" r="26" fill="#ffffff14"/><path d="m895 33 26 26m0-26-26 26" stroke="#fff" stroke-linecap="round" stroke-width="4"/></g>${grids}`
+ return `${resultArt}<rect x="70" y="21" width="165" height="49" rx="14" fill="#ffac86"/><text font-size="26" fill="#2c1d18" x="99" y="54">撤离成功</text><g data-act="info" class="tap" tabindex="0" role="button" aria-label="查看家具详情"><rect x="258" y="17" width="596" height="57" rx="22" fill="#174942" stroke="#80d9b1" stroke-width="2"/><use href="#cab" transform="translate(298 45) scale(.36)"/><text font-size="22" x="338" y="53" fill="#fff6db">${solo?'单人带回':'合作带回'}　大衣柜 ×1　·　已送至店铺</text><text x="765" y="53" font-size="20" fill="#a3f4d5">查看 ›</text></g><g data-act="back" class="tap" role="button" tabindex="0" aria-label="返回结算演示"><circle cx="908" cy="46" r="26" fill="#ffffff14"/><path d="m895 33 26 26m0-26-26 26" stroke="#fff" stroke-linecap="round" stroke-width="4"/></g>${grids}`
 }
-const transferScreen=transferArt();
-function awardArt(self){
- const mate=otherOf(self);
+const transferScreen=transferArt(),soloTransfer=transferArt(true);
+function awardArt(self,mate=otherOf(self)){
  const halves=[self,mate].map((k,i)=>{
  const x=i?750:250;
  return `<g transform="translate(${x} 253)"><rect x="-148" y="-50" width="296" height="98" rx="26" fill="#0e3037" stroke="${i?'#80bfb9':'#e7cc87'}" stroke-width="2"/>
@@ -522,23 +605,47 @@ function awardArt(self){
  <g transform="translate(92 394)"><use href="#ico${self}" transform="translate(0 ${self==='r'?5:0}) scale(.48)"/><text x="87" y="7" fill="#c6e7dc" font-size="18">${identity[self]}视角</text></g>
  <text x="499" y="400" fill="#b5d7d4" font-size="18">点衣柜查看获得详情</text>${actionBtn('next',846,393,'继续')}</g>`
 }
-function detailArt(self){
+function soloArt(self){
+ return `${resultArt}<g text-anchor="middle">
+ <g class="stamp" fill="#87ffbe" stroke="#87ffbe" stroke-width="3"><rect x="-111" y="-29" width="222" height="58" rx="10" fill="none"/><rect x="-103" y="-22" width="206" height="44" rx="6" fill="none" stroke-dasharray="9 5" stroke-width="1.5"/><text y="12" stroke="none" font-size="33" letter-spacing="4">撤离成功</text></g>
+ <text x="434" y="64" fill="#e4f9f7" font-size="22">我的收益</text><text x="582" y="67" fill="#ffe183" font-size="34">12,480</text>
+ <text x="819" y="61" fill="#c3deda" font-size="19">东侧出口　·　单人</text>
+ <rect x="69" y="118" width="862" height="225" rx="34" fill="url(#bonus)" stroke="#74bfae" stroke-width="2.2"/>
+ <g transform="translate(500 122)"><rect x="-146" y="-23" width="292" height="46" rx="22" fill="#ffdc88" stroke="#fff3bc" stroke-width="2"/><text y="8" fill="#51331d" font-size="24">单人带回家具</text></g>
+ <text x="500" y="183" font-size="27" fill="#fff4da">你独自搬回了大衣柜！</text>
+ <rect x="223" y="202" width="554" height="92" rx="25" fill="#103535" stroke="#86c5b2" stroke-width="2"/>
+ <g class="soloFace"><circle cx="-43" r="35" fill="#506862"/><use href="#ico${self}" transform="translate(-43 ${self==='r'?8:0}) scale(.72)"/><text x="58" y="9" fill="white" font-size="24">${identity[self]} · 我</text></g>
+ <path d="M503 248H553m-12-12 12 12-12 12" stroke="#8acdbb" fill="none" stroke-width="4" stroke-linecap="round"/>
+ <g data-act="info" class="tap" tabindex="0" role="button" aria-label="查看单人带回的家具"><rect x="563" y="202" width="211" height="92" rx="22" fill="transparent"/>
+ <use class="soloFurniture" href="#cab"/><g class="soloCount"><rect x="-31" y="-18" width="62" height="36" rx="15" fill="#ffdf87"/><text y="9" fill="#48311d" font-size="25">×1</text></g></g>
+ <text class="awardState" x="500" y="326" fill="#b7ffdc" font-size="21">已送至你的店铺</text>
+ <text x="500" y="400" fill="#b5d7d4" font-size="18">点衣柜查看获得详情</text>${actionBtn('next',846,393,'继续')}</g>`
+}
+function detailArt(self,solo,mate){
  return `<g text-anchor="middle"><rect width="1000" height="441" fill="#071822" fill-opacity=".82" data-act="close" class="tap"/><rect x="196" y="53" width="608" height="330" rx="31" fill="#173b42" stroke="#85ccba" stroke-width="3"/>
- <text x="500" y="109" font-size="30" fill="#ffe494">合作带回　大衣柜 ×1</text>
+ <text x="500" y="109" font-size="30" fill="#ffe494">${solo?'单人带回':'合作带回'}　大衣柜 ×1</text>
  <use href="#room" transform="translate(237 142) scale(.72)"/><use href="#cab" transform="translate(352 215) scale(.91)"/>
- <g text-anchor="start" font-size="22" fill="#fff"><text x="485" y="175">搭档　${identity[otherOf(self)]}</text><text x="485" y="220">你和搭档各获得 1 件</text><text x="485" y="265" fill="#acffce">已送至「店铺 · 家具」</text></g>
+ <g text-anchor="start" font-size="22" fill="#fff"><text x="485" y="175">${solo?'持握者　'+identity[self]:'搭档　'+identity[mate]}</text><text x="485" y="220">${solo?'你获得了 1 件家具':'你和搭档各获得 1 件'}</text><text x="485" y="265" fill="#acffce">已送至「店铺 · 家具」</text></g>
  ${actionBtn('close',500,335,'知道了')}</g>`
 }
-const winPages={r:awardArt('r'),p:awardArt('p')};
-function drawWin(root,t,self='r',bag=false,detail=false){
- const key=self+(bag?'bag':'success')+(detail?'info':'');
+function drawWin(root,t,self='r',bag=false,detail=false,solo=false,mate=otherOf(self)){
+ const key=(solo?'solo':'duo'+mate)+self+(bag?'bag':'success')+(detail?'info':'');
  if(root.dataset.screen!==key){
- root.dataset.screen=key;root.innerHTML=(bag?transferScreen:winPages[self])+(detail?detailArt(self):'');
+  root.dataset.screen=key;
+  root.innerHTML=(bag?(solo?soloTransfer:transferScreen):solo?soloArt(self):awardArt(self,mate))+(detail?detailArt(self,solo,mate):'');
  }
  if(bag)return;
  const q=sel=>root.querySelector('.'+sel),many=sel=>root.querySelectorAll('.'+sel);
  const rise=soft(t,0,.4),flight=soft(t,.6,1.32),land=soft(t,1.23,1.55);
  T(q('stamp'),184,58,1.4-.4*rise,-10);attr(q('stamp'),'opacity',.7+.3*rise);
+ if(solo){
+  const move=soft(t,.45,1.16),pop=soft(t,1.02,1.32);
+  T(q('soloFurniture'),533+106*move,245-17*sin(pi*move),(.82-.19*move)*rise,-7*sin(pi*move));
+  T(q('soloFace'),335,248,1+.07*sin(rise*pi));
+  T(q('soloCount'),714,250,pop+.19*sin(pi*pop));
+  q('awardState').textContent=pop>.75?'已送至你的店铺':'正在送往店铺…';
+  return;
+ }
  many('winFace').forEach((el,i)=>T(el,i?100:-100,-4,1+.09*sin(pi*portion(t,.1,.6))));
  T(q('originCab'),500,246,.82*rise*(1-soft(t,.6,.68)),4*sin(rise*pi));
  T(q('haloWin'),500,246,.75+.28*sin(pi*flight));attr(q('haloWin'),'opacity',rise*(1-.95*land));
@@ -561,15 +668,15 @@ function delegateArt(root,fn){
 
 function render(t){
  phase=dates.findIndex((s,i)=>t<dates[i+1]);if(phase<0)phase=6;
- const dropped=branch==='drop',rejoin=branch==='rejoin',ending=t>=settle,bag=t>=inventory,detail=branch==='detail';
- const duo=t>=12&&!ending&&!branch,first=t>=2.65&&!dropped;
+ const dropped=branch==='drop',rejoin=branch==='rejoin',ending=t>=settle,bag=t>=inventory,solo=branch.startsWith('solo'),detail=branch==='detail'||branch==='soloInfo';
+ const duo=t>=12&&!ending&&!branch,first=t>=2.65&&!dropped&&!solo;
  const pigView=(t>=5&&t<12&&!branch)||rejoin,remote=t>=5&&t<9.4&&!branch;
  const approach=pigView?soft(t,8.35,10.28):1,route=pigView?soft(t,6.48,10.3):0;
  const p=portion(t,13,16),last=soft(t,16,16.55);
- const cx=350+80*p-598*(1-approach),gate=1206-493*p-51*last;
- const left=cx-114-54*(1-soft(t,0,1.04)),right=464+80*p+139*(1-approach);
+ const cx=350+80*p-598*(1-approach),gate=1206-493*p-51*(solo?1:last);
+ const left=cx-114-(solo?65:0)-54*(1-soft(t,0,1.04)),right=464+80*p+139*(1-approach);
  const walk=duo&&t>13&&t<16.55?sin((t-13)*pi*5):0,lift=duo?soft(t,12,12.48):0;
- const tick=duo&&t>=entry,flash=tick?soft(t,leave,leave+.56):0;
+ const tick=(duo||solo)&&t>=entry&&!ending,flash=tick?soft(t,leave,leave+.56):0;
  const dist=Math.max(1,Math.round(18-17*route));
  const joyWalk=phase===2||phase===4&&t<13.06;
  vis($('world'),!ending);vis($('final'),ending);
@@ -585,43 +692,44 @@ function render(t){
   set('distance','撤离圈 '+Math.max(1,Math.round((gate-cx)/107))+' m');
   const liftY=266-17*lift-2.7*Math.abs(walk);
   attr($('cabsh'),'cx',cx);attr($('cabsh'),'opacity',.58*(1-flash));
-  T($('bigCab'),cx,liftY-142*flash,1.15*(1-flash),first&&!duo?2.6:walk*1.9);
+  T($('bigCab'),cx,liftY-142*flash,1.15*(1-flash),solo?-4:first&&!duo?2.6:walk*1.9);
   T($('target'),first?64:-64,17,.89+sin(t*6)*.08);
   vis($('target'),!duo);const pulse=(t*1.15)%1;
   attr($('hPulse'),'opacity',1-pulse);attr($('hPulse'),'r',18+14*pulse);
-  T($('rActor'),left,325-145*flash,1.05*(1-flash));
+  T($('rActor'),left,325-145*(solo?0:flash),1.05*(solo?1:1-flash));
   T($('pActor'),right,325-145*flash,1.05*(1-flash));
-  ['rActor','pActor','bigCab'].forEach(id=>attr($(id),'opacity',1-flash));
+  ['rActor','pActor','bigCab'].forEach(id=>attr($(id),'opacity',solo&&id==='rActor'?1:1-flash));
   vis($('pActor'),t>=5);
   const wR=t<1.04?sin(t*4*pi/1.04):walk,wP=t>6.48&&t<10.28?sin((t-6.48)*pi*5):walk;
-  pose($('rDoll'),'r',wR,sin(t*3)*.8,tick?'h':first&&!duo?'o':'n',first?soft(t,2.65,3)*(.55+.45*lift):0,first&&!duo?5:0);
-  pose($('pDoll'),'p',wP,sin(t*3+.4)*.8,tick?'h':pigView?'o':'n',duo?.5+.5*lift:0);
+  pose($('rDoll'),'r',wR,sin(t*3)*.8,tick&&!solo?'h':first&&!duo?'o':'n',first?soft(t,2.65,3)*(.55+.45*lift):0,first&&!duo?5:0);
+  pose($('pDoll'),'p',wP,sin(t*3+.4)*.8,tick?'h':pigView?'o':'n',solo?.65:duo?.5+.5*lift:0);
   T($('focusPlayer'),pigView?right:left,pigView?169:132,1+sin(t*5)*.06);
-  vis($('focusPlayer'),!duo&&t>.98&&!dropped);
+  vis($('focusPlayer'),!duo&&!solo&&t>.98&&!dropped);
   vis($('pname'),t>=5&&flash<.25);vis($('rname'),flash<.25&&left>210);attr($('rname'),'opacity',soft(left,210,231));
   attr($('rname'),'x',left);attr($('pname'),'x',right);
-  set('rname',pigView?'① 兔子':'① 兔子 · 我');set('pname',pigView?'② 小猪 · 我':'② 小猪');
+  set('rname',pigView||solo?'① 兔子':'① 兔子 · 我');set('pname',pigView||solo?'② 小猪 · 我':'② 小猪');
   T($('cabTag'),cx,tick?175:144,.92);
   vis($('cabTag'),flash<.15&&cx>80);
-  set('cabName','大衣柜　'+(first?(duo?'2':'1'):'0')+'/2');
+  set('cabName','大衣柜　'+(solo?'1':first?(duo?'2':'1'):'0')+'/2');
   vis($('callOut'),t>=4.55&&t<5&&!branch);T($('callOut'),535,215,.94+.06*sin(t*7));
   const toast=t>=5&&t<8&&!branch;
   vis($('inviteToast'),toast);T($('inviteToast'),500,115-43*(1-soft(t,5,5.3)));attr($('inviteToast'),'opacity',soft(t,5,5.28)*(1-soft(t,7.73,8)));
   set('inviteText','大衣柜  ·  1F 东教室  ·  '+dist+' m');
   vis($('beacon'),pigView&&t<9.13);
   T($('beacon'),5*sin(t*5),0);set('bDistance','兔子　'+dist+' m');
-  attr($('faceIcon'),'href',pigView?'#icop':'#icor');T($('faceIcon'),61,pigView?58:67,pigView?.72:.6);
-  set('who',pigView?'② 小猪视角':'① 兔子视角');
-  set('how',dropped?'合抬中断':tick?'与小猪同撤':duo?'双人合抬':pigView?(remote?'队友求助':'靠近空把手'):first?'已握住一端':'靠近把手');
+  attr($('faceIcon'),'href',pigView||solo?'#icop':'#icor');T($('faceIcon'),61,(pigView||solo)?58:67,(pigView||solo)?.72:.6);
+  set('who',pigView||solo?'② 小猪视角':'① 兔子视角');
+  set('how',solo?'单人带回家具':dropped?'已放下家具':tick?'与小猪同撤':duo?'双人合抬':pigView?(remote?'队友求助':'靠近空把手'):first?'已握住一端':'靠近把手');
   set('matchTime','本局剩余　'+clockText(150-Math.floor(t)));
   const secs=Math.max(0,Math.ceil(leave-t));
-  vis($('cd'),tick);set('cdText',secs===0?'一起撤离！':'合抬撤离中');set('cdSecs',secs+'s');
+  vis($('cd'),tick);set('cdText',secs===0?(solo?'单人撤离！':'一起撤离！'):solo?'单人带回中':'合抬撤离中');set('cdSecs',secs+'s');
   attr($('cdRing'),'stroke-dashoffset',100*portion(t,entry,leave));
   attr($('cdSecs'),'fill',secs>3?'#ffe38e':'#ffb36a');
   T($('cdSecs'),116,0,secs<=3&&secs>0?1+.13*sin(pi*((t*2)%1)):1);
   attr($('cdSecs'),'x',0);
   vis($('footmarks'),tick&&flash<.25);vis($('footNames'),tick&&flash<.25);
   attr($('footR'),'cx',left);attr($('footP'),'cx',right);T($('fOutside'),left,0);T($('fInside'),right,0);
+  $('fOutside').querySelector('text').textContent=solo?'圈外 · 松手':'圈外 · 合抬中';$('fInside').querySelector('text').textContent=solo?'圈内 · 持握':'圈内 · 合抬中';
   T($('mapDot'),pigView?18-38*route:-29+50*p,pigView?25-17*route:2-8*p,.87,pigView?-90:90);
   vis($('mapPulse'),pigView);vis($('pinCab'),pigView);attr($('mapPulse'),'r',16+pulse*14);attr($('mapPulse'),'opacity',1-pulse);
   attr($('joy'),'transform','translate(99 365) scale('+(pigView?'-.9':'.9')+' .9)');
@@ -630,14 +738,14 @@ function render(t){
   attr($('joyGlow'),'opacity',.64+.36*sin(5*t));attr($('joy'),'tabindex',joyWalk&&!branch?0:-1);attr($('joy'),'aria-label',pigView?'向左推摇杆寻找兔子':'向右推摇杆');
   vis($('evacFlash'),flash>0);attr($('evacFlash'),'opacity',sin(pi*flash));
  }
- const label=dropped?'抬':rejoin?'一起抬':phase===0?(t>.58?'抬':''):phase===1?'来帮忙':phase===3&&t>=10?'一起抬':'';
+ const label=solo&&!ending&&t<leave?'兔子重抬':dropped?'抬':rejoin?'一起抬':phase===0?(t>.58?'抬':''):phase===1?'来帮忙':phase===3&&t>=10?'一起抬':'';
  const alt=!branch&&(phase===1||duo&&t<leave)?'放下':'';
  for(const [key,l,id,mob] of [['mainKey',label,'mainLabel','mAction'],['putKey',alt,'putLabel','mDrop']]){
   vis($(key),!!l);set(id,l);attr($(key),'aria-label',l);$(mob).hidden=!l;set(mob,l);
  }
  if(!branch&&joyWalk){$('mAction').hidden=false;set('mAction',phase===2?'← 推摇杆去帮忙':'向右推摇杆 →')}
  if(ending){
-  drawWin($('final'),t-settle,'r',bag,detail);$('mAction').hidden=false;set('mAction',detail?'知道了':bag?'回看结算':'继续');
+  drawWin($('final'),t-settle,solo?'p':'r',bag,detail,solo);$('mAction').hidden=false;set('mAction',detail?'知道了':bag?'回看结算':'继续');
  }
  let tip=['兔子靠近把手，点「抬」握住一端','兔子点「来帮忙」，向队友发出位置','切到小猪视角，收到兔子的求助和衣柜位置','靠近发光的空把手，点「一起抬」','两人握稳，朝撤离圈同向推摇杆','小猪踩进圈，兔子在圈外，两人同时开始读秒','撤离成功！你和小猪各获得一个大衣柜'][phase];
  if(t>=6.55&&t<9.4)tip='看小地图和左侧距离，向左推摇杆去找兔子';
@@ -650,7 +758,8 @@ function render(t){
  if(detail)tip='这里显示你获得的 1 件家具和共同搬运的搭档';
  if(dropped)tip='家具留在原地。点「抬」重新握住一端';
  if(rejoin)tip='小猪点「一起抬」，重新合抬后再计时';
- set('stepId','0'+(phase+1)+' / 07');set('cueText',tip);
+ if(solo)tip=ending?(detail?'你获得了大衣柜 ×1，已送至店铺':bag?'大衣柜已送至你的店铺，转移物品不影响获得':'小猪独自带回大衣柜 ×1，只显示单人家具页'):t>=leave?'小猪和衣柜一起撤离，兔子留在圈外':t<entry+3?'兔子松手，双方重计；小猪在圈内，从 10 秒开始':'小猪保持抓握即可带回，兔子重抬则两人重计';
+  set('stepId','0'+(phase+1)+' / 07');set('cueText',tip);
  vis($('finger'),false);
  if(guide&&!branch){
   if(phase===2)tapAt(t,99,365,6.52,.85,-28*soft(t,6.22,6.6));
@@ -666,7 +775,7 @@ function render(t){
 function ui(){
  set('play',playing?'Ⅱ 暂停':'▶ 播放');attr($('play'),'aria-label',playing?'暂停':'播放');
  turn($('manual'),mode==='manual');turn($('auto'),mode==='auto');
- set('hint',branch==='drop'?'家具落地，合抬读秒清零。圈内玩家按普通规则撤离。':mode==='auto'?'跟着手指看操作，或点步骤跳到对应画面。':'点画面里的按钮或摇杆。踩圈后会自动读完 10 秒。');
+ set('hint',branch.startsWith('solo')?'切到小猪视角：等待单人带回，或点「兔子重抬」从 10 秒开始合抬。':branch==='drop'?'未开始撤离，家具已放下。':mode==='auto'?'跟着手指看操作，或点步骤跳到对应画面。':'点画面里的按钮或摇杆。踩圈后会自动读完 10 秒。');
 }
 function start(s,go=false,end=null,manual=true,kind=''){
  branch=kind;now=s;mode=manual?'manual':'auto';stopAt=end;playing=go;guide=!manual;prev=performance.now();render(now);ui()
@@ -678,6 +787,7 @@ function jumpTo(i){
  else start(still[i]);
 }
 function mainResult(act){
+ if(branch.startsWith('solo')){start(act==='next'?inventory+.2:act==='back'?29.4:Math.max(now,28.5),false,null,true,act==='info'?'soloInfo':'solo');return}
  if(act==='next')start(inventory+.2);
  else if(act==='info')start(Math.max(28.5,now),false,null,true,'detail');
  else if(act==='close')start(now);
@@ -685,7 +795,8 @@ function mainResult(act){
 }
 delegateArt($('final'),mainResult);
 function mainTap(){
- if(phase===6){mainResult(branch==='detail'?'close':now>=inventory?'back':'next');return}
+ if(phase===6){mainResult(branch.endsWith('Info')||branch==='detail'?'close':now>=inventory?'back':'next');return}
+ if(branch==='solo'&&now<leave){start(entry,true,29.48);return}
  if(branch==='drop'){if(now<5)start(4);else start(now,false,null,true,'rejoin');return}
  if(branch==='rejoin'){if(now>=entry)start(entry,true,29.48);else start(12,true,still[4]);return}
  if(phase===0)start(2.65,true,4);
@@ -694,7 +805,7 @@ function mainTap(){
  else if(phase===3)start(12,true,still[4]);
  else if(phase===4)start(Math.max(12.95,now),true,29.48);
 }
-function release(){if(!branch&&[1,4,5].includes(phase)&&now<leave)start(now,false,null,true,'drop')}
+function release(){if(branch||now>=leave)return;if(phase===5)start(entry,true,29.48,true,'solo');else if(phase===1||phase===4)start(now,false,null,true,'drop')}
 function svgBtn(el,fn){el.onclick=fn;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fn()}}}
 svgBtn($('mainKey'),mainTap);svgBtn($('putKey'),release);
 $('mAction').onclick=mainTap;$('mDrop').onclick=release;
@@ -712,11 +823,12 @@ steps.forEach((b,i)=>b.onclick=()=>{jumpTo(i);if(innerWidth<921)$('movie').scrol
 $('play').onclick=()=>{
  if(playing){playing=false;ui();return}
  if(branch==='drop'||branch==='rejoin'){mainTap();return}
- if(branch==='detail'){mainResult('close');return}
+ if(branch==='solo'&&now<D-.01){start(now,true,now<29.48?29.48:D-.01,true,'solo');return}
+ if(branch==='detail'||branch==='soloInfo'){mainResult('close');return}
  if(now>=D-.01)start(0,true,null,false);
  else start(now,true,null,false)
 };
-$('bar').oninput=e=>start(+e.target.value,false,null,false);
+$('bar').oninput=e=>start(+e.target.value,false,null,false,branch.startsWith('solo')&&+e.target.value>=entry?'solo':'');
 $('speed').onclick=()=>{rate=rate===1?1.5:rate===1.5?2:rate===2?.5:1;set('speed',rate+'×')};
 new IntersectionObserver(([e])=>{tutorialInView=e.isIntersecting;prev=performance.now()}).observe($('movie'));
 function cleanCopy(src){
@@ -741,66 +853,173 @@ function helpCards(){
 helpCards();
 
 
-// 下方圈位试验与主片独立，滑动时只在最后一个人离开时清零。
-const freshZone=()=>({v:34,held:true,fish:false,elapsed:0,finished:false});
+// 演示中以握把位置判断踩圈；松手的人留在松手时的位置，改用独立的普通撤离钟。
+const freshZone=()=>({v:34,pair:['r','p'],mode:'duo',loose:-1,personal:{},elapsed:0,finished:false,note:'',active:false});
 let z=freshZone(),zVisible=false,zManual=false;
+const names={r:'兔子',p:'小猪',f:'小鱼'};
 const inside=x=>Math.hypot(x-358,133-126)<=113;
+const gripX=(i,v=z.v)=>122+2.36*v+(i?75:-75);
 function situation(){
- const x=122+2.36*z.v,rin=inside(x-75),pin=inside(x+75);
- return {x,rin,pin,any:rin||pin,both:rin&&pin,b:z.fish?'小鱼':'小猪'}
+ const x=122+2.36*z.v,duo=z.mode==='duo',solo=z.mode==='solo',owner=1-z.loose;
+ const positions=z.pair.map((k,i)=>z.personal[k]?.x??gripX(i));
+ const inZone=positions.map(inside),any=inZone.some(Boolean),both=inZone.every(Boolean);
+ const valid=duo?any:solo&&inZone[owner];
+ return {x,duo,solo,owner,positions,inZone,any,both,valid};
 }
+const remaining=t=>Math.max(0,Math.ceil(exitLength-t))+'s';
 function zoneDraw(){
- const {x,rin,pin,any,both,b}=situation(),done=z.finished,hold=z.held;
- const which=!hold?3:both?2:any?1:0;all('#zs button').forEach((el,i)=>turn(el,i===which));
- T($('moveSet'),x,0);
- $('zslider').value=z.v;
- attr($('inR'),'stroke',rin?'#93ffc6':'#f4be76');attr($('inP'),'stroke',pin?'#93ffc6':'#f4be76');
- vis($('tinyCab'),!done);vis($('handles'),hold&&!done);vis($('miniCheck'),done);
- T($('tinyCab'),0,hold?0:14,1);
- set('inLabelC',done?'已撤离':hold?'合抬':'落地');
- for(const [k,name,isin] of [['r','兔子',rin],['p',b,pin]]){
-  const loc=isin?'圈内':'圈外';
-  set('inLabel'+k.toUpperCase(),done?'×1':name);
-  set('status'+k,name+' · '+(done?'成功':loc));
-  set('stat'+k,done?'大衣柜 ×1':!hold?isin?'个人撤离':'已松手':any?'合抬撤离中':'合抬移动中');
+ const {x,duo,solo,owner,positions,inZone,any,both,valid}=situation(),done=z.finished;
+ const loose=z.pair[z.loose],holder=z.pair[owner];
+ const which=solo?3:!duo?-1:both?2:any?1:0;
+ all('#zs button').forEach((el,i)=>turn(el,i===which));
+ T($('moveSet'),x,0);$('zslider').value=z.v;
+ $('zone').classList.toggle('split',!duo);
+ attr($('zoneName'),'y',duo?53:222);
+ $('zslider').disabled=!duo&&!solo||done;
+ vis($('tinyCab'),!done);vis($('handles'),!done&&(duo||solo));vis($('miniCheck'),done);
+ attr($('handles'),'d',duo?'M-67 133H67':owner===0?'M-67 133H0':'M0 133H67');
+ T($('tinyCab'),0,duo?0:solo?4:13);
+ set('inLabelC',done?'已撤离':duo?'合抬':solo?'单人持握':'落地');
+ z.pair.forEach((k,i)=>{
+  const who=i?'p':'r',letter=who.toUpperCase(),spot=$(i?'pigSpot':'rabbitSpot'),person=z.personal[k];
+  const isin=inZone[i],hasLeft=person?person.done:done,loc=isin?'圈内':'圈外';
+  const badge=person?person.done?'普通撤离 · 无家具':isin?'普通撤离 '+remaining(person.elapsed):'已松手 · 不读秒':done?'大衣柜 ×1':valid?(solo?'单人带回 ':'合抬撤离 ')+remaining(z.elapsed):solo?'持握 · 等待进圈':'合抬移动中';
+  set('status'+who,names[k]+' · '+(hasLeft?'已撤离':loc));set('stat'+who,badge);
+  const shifted=!!person,offset=positions[i]-x;
+  const lower=shifted&&!solo&&i===1&&Math.abs(positions[0]-positions[1])<80;
+  T(spot,offset,lower?178:shifted?73:133);attr(spot,'opacity',person?.done ? .3 : 1);
+  for(const el of [$('zIcon'+who),spot.querySelector('use')]){
+   attr(el,'href','#ico'+k);
+   attr(el,'transform',el===$('zIcon'+who)?(k==='r'?'translate(28 35) scale(.51)':'translate(28 29) scale(.6)'):(k==='r'?'translate(0 5) scale(.54)':'scale(.62)'));
+  }
+  attr($('in'+letter),'stroke',isin?'#93ffc6':'#f4be76');
+  attr($('inLabel'+letter),'x',offset);attr($('inLabel'+letter),'y',lower?231:shifted?28:191);
+  set('inLabel'+letter,person?(person.done?'已撤离':names[k]+'松手'):done?'×1':names[k]);
+ });
+ let title,caption,tip;
+ if(done){
+  title=solo?names[holder]+'独自带回了衣柜':z.pair.map(k=>names[k]).join('和')+'一起撤离了';
+  caption=solo?'已送至本人店铺':'已送至各自店铺';
+  tip=solo?'只发一件，松手者没有家具奖励。':'只有最终两名持握者获得家具。';
+ }else if(solo){
+  title=names[loose]+'松手，双方重新计时';
+  caption=valid?'单人带回中':'等待持握者进圈';
+  tip=valid?names[holder]+'握满 10 秒可单人带回。有人接手则双方重计。':'演示假设：'+names[holder]+'须亲自踩圈。向右拖动滑杆重新起算。';
+ }else if(!duo){
+  title='两端都已松手，家具落地';caption='家具撤离已取消';tip='圈内玩家各自按普通规则撤离，均不获得家具。';
+ }else{
+  title=!any?'都在圈外，合抬读秒清零':both?'两人都在圈内，共用倒计时':names[z.pair[inZone[0]?0:1]]+'在圈内，两人一起读秒';
+  caption=any?'合抬撤离中':'等待一人踩圈';
+  tip=!any?'把滑杆向右拖，任一人踩圈即可从 10 秒开始。':z.note||'只要两人都握着，换人踩圈也不会重计。试试让一人松手。';
  }
- for(const el of [$('zIconp'),$('pigSpot').querySelector('use')])attr(el,'href',z.fish?'#icof':'#icop');
- set('ztitle',done?'兔子和'+b+'一起撤离了':!hold?'松手后，衣柜留在地上':both?'两人都进圈，读秒接着走':any?b+'在圈里，兔子在圈外':'都在圈外，合抬读秒清零');
- set('zCaption',done?'各自店铺增加 1 件':!hold?'合抬中断':!any?'等待一人踩圈':'合抬撤离中');
- set('zTime',done?'×1 / 人':hold&&any?Math.ceil(exitLength-z.elapsed)+'s':'—');
- $('zMeter').classList.toggle('off',!(hold&&any));
- $('zfill').style.transform='scaleX('+z.elapsed/exitLength+')';
- set('zoneLine',done?'只有这两名搬运者获得衣柜。点「重演」可再试。':!hold?'圈内玩家可正常撤离。重新合抬后从 10 秒开始。':!any?'将滑杆向右拖，任一人踩线就重新开始。':z.fish?'小鱼接手后重新计满 10 秒，之前的搭档无份。':both?'退到只剩一人在圈里，仍然继续读秒。':x<245?'兔子和衣柜中心都在圈外，仍然有效。':'只要有一人留在圈里，就不会清零。');
- set('relay',!hold?'重新合抬':z.fish?'小猪接手':'小鱼接手');
+ set('ztitle',title);set('zCaption',caption);set('zoneLine',tip);
+ set('zTime',done?(solo?'×1':'×1 / 人'):valid?remaining(z.elapsed):'—');
+ $('zMeter').classList.toggle('off',!valid&&!done);
+ $('zfill').style.transform='scaleX('+(z.elapsed/exitLength)+')';
+ for(const [i,id] of ['dropR','dropP'].entries()){
+  $(id).hidden=!duo||done;$(id).disabled=!any;set(id,names[z.pair[i]]+'松手');
+ }
+ $('retake').hidden=$('letGo').hidden=!solo||done;
+ $('retake').disabled=!!z.personal[loose]?.done;
+ if(solo)set('retake',names[loose]+(z.personal[loose].done?'已撤离':'重新抬起'));
+ const spare=Object.keys(names).find(k=>!z.pair.includes(k));
+ $('relay').hidden=done||!duo&&!solo;$('relay').disabled=!!z.personal[spare]?.done||duo&&!valid;
+ set('relay',names[spare]+(z.personal[spare]?.done?'已撤离':'接手'));
+ $('finishZone').hidden=!duo&&!solo;
+ $('finishZone').disabled=!valid&&!done;set('finishZone',done?'再看结算页 →':'快进至读秒结束 →');
+ const former=Object.keys(z.personal).find(k=>!z.pair.includes(k));
+ $('former').hidden=!former;
+ if(former){const f=z.personal[former];set('former','原搭档'+names[former]+'：'+(f.done?'已普通撤离':inside(f.x)?'普通撤离 '+remaining(f.elapsed):'圈外，不读秒')+'，不参与本次家具结算。')}
 }
-function zoneSet(v,hold=true){
- if(z.finished)z=freshZone();
- zManual=true;
- z.v=v;
- if(!hold||!z.held||!situation().any)z.elapsed=0;
- z.held=hold;zoneDraw()
+function zoneSet(v){
+ if(z.finished||z.mode==='ground')z=freshZone();
+ zManual=true;z.v=v;
+ if(!situation().valid){z.elapsed=0;z.note=''}
+ zoneDraw()
 }
-all('#zs button').forEach((b,i)=>b.onclick=()=>zoneSet([0,34,100,z.finished?34:z.v][i],i!==3));
-$('zslider').oninput=e=>zoneSet(+e.target.value,z.finished||z.held);
+function releaseEnd(i){
+ if(z.finished||z.mode!=='duo'||!situation().valid)return;
+ zManual=true;z.active=true;z.personal[z.pair[i]]={x:gripX(i),elapsed:0,done:false};
+ z.loose=i;z.mode='solo';z.elapsed=0;z.note='';zoneDraw()
+}
+function backToPair(replacePlayer){
+ if(z.finished||z.mode!=='solo')return;
+ const i=z.loose,k=replacePlayer?Object.keys(names).find(k=>!z.pair.includes(k)):z.pair[i];
+ if(z.personal[k]?.done)return;
+ delete z.personal[k];z.pair[i]=k;z.mode='duo';z.loose=-1;z.elapsed=0;
+ z.note=names[k]+(replacePlayer?'接手':'重新抬起')+'，单人读秒作废。两名持握者从 10 秒重新开始。';
+ zManual=true;z.active=true;zoneDraw()
+}
+all('#zs button').forEach((b,i)=>b.onclick=()=>{
+ if(i===3){
+  if(z.mode!=='duo'||z.finished||!situation().valid)z=freshZone();
+  releaseEnd(0);return
+ }
+ if(z.mode!=='duo'||z.finished)z=freshZone();
+ zoneSet([0,34,100][i])
+});
+$('dropR').onclick=()=>releaseEnd(0);$('dropP').onclick=()=>releaseEnd(1);
+$('letGo').onclick=()=>{
+ if(z.mode!=='solo'||z.finished)return;
+ const i=1-z.loose;z.personal[z.pair[i]]={x:gripX(i),elapsed:0,done:false};
+ z.mode='ground';z.elapsed=0;zoneDraw()
+};
+$('zslider').oninput=e=>zoneSet(+e.target.value);
 $('rezone').onclick=()=>{z=freshZone();zoneSet(34)};
-$('relay').onclick=()=>{if(z.finished)z=freshZone();if(z.held)z.fish=!z.fish;z.elapsed=0;zoneSet(z.v)};
-new IntersectionObserver(([e])=>zVisible=e.isIntersecting,{threshold:.45}).observe($('zone'));
+$('retake').onclick=()=>backToPair(false);
+$('relay').onclick=()=>{if(z.mode==='duo')releaseEnd(1);backToPair(true)};
+$('finishZone').onclick=()=>{
+ if(z.finished){showArrival();return}
+ if(!situation().valid)return;
+ z.active=true;advanceZone(exitLength-z.elapsed)
+};
+new IntersectionObserver(([e])=>zVisible=e.isIntersecting,{threshold:.35}).observe($('zone'));
 function advanceZone(dt){
- if(z.finished||!z.held||!situation().any)return;
- z.elapsed=Math.min(exitLength,z.elapsed+dt);
- z.finished=z.elapsed>=exitLength;zoneDraw()
+ if($('arrival').open)return;
+ let redraw=false;
+ for(const person of Object.values(z.personal)){
+  if(person.done||!inside(person.x))continue;
+  person.elapsed=Math.min(exitLength,person.elapsed+dt);
+  person.done=person.elapsed>=exitLength;redraw=true
+ }
+ if(!z.finished&&situation().valid){
+  z.elapsed=Math.min(exitLength,z.elapsed+dt);
+  z.finished=z.elapsed>=exitLength;zoneDraw();
+  if(z.finished&&z.active)showArrival()
+ }else if(redraw)zoneDraw()
 }
+let arrivalTime=0,arrivalBag=false,arrivalInfo=false;
+function drawArrival(){
+ const solo=z.mode==='solo',self=solo?z.pair[1-z.loose]:z.pair[0];
+ set('arrivalTitle',solo?'单人带回家具':'双人合抬撤离');
+ drawWin($('arrivalArt'),arrivalTime,self,arrivalBag,arrivalInfo,solo,z.pair[1]);
+ set('aDetail',arrivalInfo?'关闭详情':'查看详情');set('aNext',arrivalBag?'返回结算':'继续 →')
+}
+function showArrival(){
+ arrivalTime=reduced?2:0;arrivalBag=arrivalInfo=false;drawArrival();
+ if(!$('arrival').open)$('arrival').showModal()
+}
+function arrivalAction(act){
+ arrivalTime=2;arrivalInfo=act==='info';
+ if(act==='next'||act==='back')arrivalBag=act==='next';
+ drawArrival()
+}
+delegateArt($('arrivalArt'),arrivalAction);
+$('closeArrival').onclick=()=>$('arrival').close();
+$('aDetail').onclick=()=>arrivalAction(arrivalInfo?'close':'info');
+$('aNext').onclick=()=>arrivalAction(arrivalBag?'back':'next');
 zoneDraw();
-let selfView='r',reviewTime=reduced?2:0,reviewBag=false,reviewInfo=false,reviewVisible=false,reviewManual=false;
+let selfView='r',reviewSolo=false,reviewTime=reduced?2:0,reviewBag=false,reviewInfo=false,reviewVisible=false,reviewManual=false;
 const resultBox=$('successPreview');
 function review(){
- drawWin(resultBox,reviewTime,selfView,reviewBag,reviewInfo);
- turn($('asR'),selfView==='r');turn($('asP'),selfView==='p');
- all('.beats>div').forEach((d,i)=>d.classList.toggle('on',(reviewBag?2:reviewTime<.6?0:1)===i));
+ drawWin(resultBox,reviewTime,selfView,reviewBag,reviewInfo,reviewSolo);
+ turn($('asR'),!reviewSolo&&selfView==='r');turn($('asP'),!reviewSolo&&selfView==='p');turn($('asSolo'),reviewSolo);
+ $('pairBeats').hidden=reviewSolo;$('soloBeats').hidden=!reviewSolo;
+ all((reviewSolo?'#soloBeats':'#pairBeats')+'>div').forEach((d,i)=>d.classList.toggle('on',(reviewBag?2:reviewTime<.6?0:1)===i));
  set('rDetail',reviewInfo?'关闭详情':'查看详情');set('rNext',reviewBag?'返回结算':'继续 →');
 }
 function reviewAction(act){
- if(act==='replay'){reviewBag=reviewInfo=false;reviewTime=0;reviewManual=true}
+ if(act==='replay'){reviewBag=reviewInfo=false;reviewTime=reduced?2:0;reviewManual=true}
  if(act==='info'||act==='close'){reviewTime=2;reviewInfo=act==='info'}
  if(act==='back'||act==='next'){reviewTime=2;reviewInfo=false;reviewBag=act==='next'}
  review()
@@ -808,16 +1027,18 @@ function reviewAction(act){
 $('rReplay').onclick=()=>reviewAction('replay');
 $('rDetail').onclick=()=>reviewAction(reviewInfo?'close':'info');
 $('rNext').onclick=()=>reviewAction(reviewBag?'back':'next');
-$('asR').onclick=$('asP').onclick=e=>{selfView=e.currentTarget.id==='asR'?'r':'p';reviewAction('replay')};
+$('asR').onclick=$('asP').onclick=$('asSolo').onclick=e=>{
+ reviewSolo=e.currentTarget.id==='asSolo';selfView=e.currentTarget.id==='asR'?'r':'p';reviewAction('replay')
+};
 delegateArt(resultBox,reviewAction);
 new IntersectionObserver(([e])=>reviewVisible=e.isIntersecting,{threshold:.42}).observe(resultBox);review();
 
 const description=[
- ['一个人慢慢拖','20% 步速，自己没法带走。'],
+ ['一个人慢慢拖','单拖为 20% 步速，不能上台阶。'],
  ['两人同向抬','同向 70%，一人停下是 35%。'],
  ['两人往反方向推','柜子原地扭，同向推就能走。'],
  ['受击后换人','小鱼接手，最后一起撤离的两人有份。'],
- ['读秒时放下','合抬中断，衣柜留在原地。'],
+ ['读秒时一人松手','双方重计，持握者可单人带回。'],
  ['两人都离圈','合抬读秒清零，再进圈从 10 秒开始。']
 ];
 const miniScene="<svg viewBox=\"0 0 385 209\" aria-hidden=\"true\"><rect width=\"385\" height=\"209\" fill=\"url(#floor)\"/><rect width=\"385\" height=\"209\" fill=\"url(#light)\"/>\n<path d=\"M0 163h385\" stroke=\"#ffc971\" stroke-width=\"2\" stroke-dasharray=\"11 8\" opacity=\".4\"/>\n<g class=\"mcircle\"><use href=\"#circle\" transform=\"translate(190 142) scale(.72 .62)\"/></g>\n<g class=\"mcab\"><ellipse cy=\"2\" rx=\"57\" ry=\"9\" fill=\"#0e1923\" opacity=\".48\"/><use href=\"#cab\" class=\"boxMini\" transform=\"translate(0 -45) scale(.66)\"/></g>\n<g class=\"mbun\"><g  class=\"doll\"><ellipse class=\"shadow\" cy=\"2\" rx=\"32\" ry=\"8\" fill=\"#142534\" opacity=\".34\"/><g class=\"l\" transform=\"translate(-9 -23)\"><use href=\"#legr\"/></g><g class=\"r\" transform=\"translate(9 -23)\"><use href=\"#legr\"/></g><g class=\"jump\"><use href=\"#coatr\" y=\"-24\"/><g class=\"face\" transform=\"translate(0 -60)\"><use href=\"#facern\"/></g><g class=\"outside\" transform=\"translate(-17 -52) rotate(24)\"><use href=\"#glover\"/></g><g class=\"inside\" transform=\"translate(17 -52) rotate(-22)\"><use href=\"#glover\"/></g></g></g></g><g class=\"mpig\"><g  class=\"doll\"><ellipse class=\"shadow\" cy=\"2\" rx=\"32\" ry=\"8\" fill=\"#142534\" opacity=\".34\"/><g class=\"l\" transform=\"translate(-9 -23)\"><use href=\"#legp\"/></g><g class=\"r\" transform=\"translate(9 -23)\"><use href=\"#legp\"/></g><g class=\"jump\"><use href=\"#coatp\" y=\"-24\"/><g class=\"face\" transform=\"translate(0 -60)\"><use href=\"#facepn\"/></g><g class=\"outside\" transform=\"translate(17 -52) rotate(-24)\"><use href=\"#glovep\"/></g><g class=\"inside\" transform=\"translate(-17 -52) rotate(22)\"><use href=\"#glovep\"/></g></g></g></g><g class=\"mfish\"><g  class=\"doll\"><ellipse class=\"shadow\" cy=\"2\" rx=\"32\" ry=\"8\" fill=\"#142534\" opacity=\".34\"/><g class=\"l\" transform=\"translate(-9 -23)\"><use href=\"#legf\"/></g><g class=\"r\" transform=\"translate(9 -23)\"><use href=\"#legf\"/></g><g class=\"jump\"><use href=\"#coatf\" y=\"-24\"/><g class=\"face\" transform=\"translate(0 -60)\"><use href=\"#facefn\"/></g><g class=\"outside\" transform=\"translate(17 -52) rotate(-24)\"><use href=\"#glovef\"/></g><g class=\"inside\" transform=\"translate(-17 -52) rotate(22)\"><use href=\"#glovef\"/></g></g></g></g>\n<g class=\"moveArrow\" color=\"#ffdf8e\"><use href=\"#arrows\" x=\"-72\"/><use class=\"arrowB\" href=\"#arrows\" x=\"72\"/></g>\n<g class=\"bang\"><path d=\"M0 -32 9 -16 24 -24 20 -6 36 0 19 7 28 24 9 18 0 34 -10 17 -29 25 -20 6 -35 -1 -18 -8 -27 -27 -9 -17Z\" fill=\"#ffad50\" stroke=\"#673317\" stroke-width=\"3\"/><text text-anchor=\"middle\" fill=\"#56271c\" y=\"11\" font-size=\"31\">!</text></g>\n<g class=\"miniBadge\"><rect x=\"11\" y=\"11\" width=\"134\" height=\"33\" rx=\"15\" fill=\"#122a38\" stroke=\"#9cb3b4\"/><text class=\"badgeText\" x=\"78\" text-anchor=\"middle\" y=\"34\" font-size=\"18\" fill=\"#ffdc8b\"/></g>\n<g class=\"miniHint\"><rect x=\"95\" y=\"171\" width=\"195\" height=\"30\" rx=\"12\" fill=\"#0c2634\"/><text y=\"192\" x=\"192\" class=\"miniTip\" text-anchor=\"middle\" font-size=\"17\" fill=\"#dafbed\"/></g>\n</svg>"
@@ -848,7 +1069,7 @@ function animateMini(m,i,t){
  pose(mfish.querySelector('.doll'),'f',t<.68?w:0,0,get>.7?'h':'n',get);
  hr=hp=hold;panic=t>.2&&t<.53;wr=wp=panic?w:0;lab=t<.2?'一起抬':t<.65?'受击松手':'小鱼接手';tip=t<.2?'兔子 ＋ 小猪':t<.65?'家具无损 · 可再抬':'兔子 ＋ 小鱼';
  }
- if(i===4){const d=soft(t,.26,.4);hold=hr=hp=1-d;xr=-d*39;xp=d*39;lab=t<.26?'合抬　6s':'合抬中断';tip=t<.26?'两人踩圈':'松手 · 家具留场'}
+ if(i===4){const d=soft(t,.26,.4);hr=1-d;hold=1-.5*d;xr=-d*47;r=-5*d;lab=t<.26?'合抬　6s':'单人　'+(t<.61?10:9)+'s';tip=t<.26?'一人踩圈':'兔子松手 · 双方重计'}
  if(i===5){T(mcircle,166,14,.86);x=202-101*(soft(t,.11,.45)-soft(t,.6,.89));wr=wp=t>.11&&t<.89?w:0;const valid=x+67>=225;lab=valid?(t>.6?'合抬　10s':'合抬　6s'):'读秒清零';tip=valid?'一人踩圈 · 继续':'两人都出圈了'}
  T(mcab,x,y);T(boxMini,0,-33-14*hold-Math.abs(wr),.65,r);
  T(mbun,x-67+xr,y,.62);T(mpig,x+67+xp,y,.62);vis(mpig,other);
@@ -875,6 +1096,7 @@ function animate(ts){
  render(now);
  }
  if(zVisible&&(!masterOff||zManual))advanceZone(dt);
+ if($('arrival').open&&arrivalTime<2&&!arrivalBag&&!arrivalInfo){arrivalTime+=dt;drawArrival()}
  if(reviewVisible&&(!masterOff||reviewManual)&&!reviewBag&&!reviewInfo&&reviewTime<3){reviewTime+=dt;review()}
  df+=dt;if(df>1/28){mini.forEach((m,i)=>{if(!m.paused&&m.inView){m.t=(m.t+df/[4.7,3.8,3.6,5.1,4.4,5.3][i])%1;animateMini(m,i,m.t)}});df=0}
  requestAnimationFrame(animate)
@@ -887,7 +1109,7 @@ $('print').onclick=()=>print();
 
 function drawPaper(){
  const snapshot=$('paper');snapshot.innerHTML='';
- const pg=(name,sub)=>{const p=document.createElement('article');p.className='printPage';p.innerHTML='<div class="context">ABGame · 社交合作 P2<span>2026.12.15　 V0.3　交互评审</span></div><h1>'+name+'</h1><p>'+sub+'</p>';snapshot.appendChild(p);return p};
+ const pg=(name,sub)=>{const p=document.createElement('article');p.className='printPage';p.innerHTML='<div class="context">ABGame · 社交合作 P2<span>2026.12.16　 V0.4　交互评审</span></div><h1>'+name+'</h1><p>'+sub+'</p>';snapshot.appendChild(p);return p};
  const grid=(p,c)=>{const g=document.createElement('div');g.className=c;p.appendChild(g);return g};
  const frame=(box,src,name)=>{
  const f=document.createElement('figure'),d=cleanCopy(src);
@@ -903,9 +1125,10 @@ function drawPaper(){
  [['一人踩圈','两人一起读秒。',34],['两人踩圈','沿用已过时间。',100],['两人都离开','清零，再进圈读 10 秒。',0]].forEach(([a,b,v])=>{z={...freshZone(),v};zoneDraw();frame(g2,$('zone'),'<b>'+a+'</b><span>'+b+'</span>')});z=save.z;zoneDraw();
  q.insertAdjacentHTML('beforeend','<h2>搬运过程中</h2>');const g3=grid(q,'three');
  mini.forEach((m,i)=>{animateMini(m,i,[.3,.41,.14,.88,.64,.53][i]);frame(g3,m.f.querySelector('svg'),'<b>'+description[i][0]+'</b><span>'+description[i][1]+'</span>');animateMini(m,i,m.t)});
- q.insertAdjacentHTML('beforeend','<h2>两人各自看到的成功页</h2>');const g4=grid(q,'pair');
- for(const k of ['r','p']){const el=document.createElementNS('http://www.w3.org/2000/svg','svg');attr(el,'viewBox','0 0 1000 441');drawWin(el,2,k);frame(g4,el,'<b>'+identity[k]+'视角　·　与'+identity[otherOf(k)]+'合力搬回</b>')}
- q.insertAdjacentHTML('beforeend','<p style="margin-top:11pt"><strong>共同协作，一人一份。</strong>归零时两人仍合抬且至少一人踩圈，才一起撤离。两枚家具图标分别飞向头像，各显示 ×1。点衣柜查看详情，直接继续也能获得。家具不占包、不进仓。</p>');
+ q.insertAdjacentHTML('beforeend','<h2>读秒中一人松手，双方原进度作废</h2><div class="edgePaper"><b>留在圈内，各从 10 秒重计。</b>松手者走普通撤离，无家具。未松手的人握住家具读满 10 秒，弹单人带回页。<br><b>有人重新握稳空端：</b>原搭档或第三人接手，当前两名持握者重新共用 10 秒；旧单人计时作废。</div>');
+ const g4=grid(q,'pair');
+ for(const solo of [false,true]){const el=document.createElementNS('http://www.w3.org/2000/svg','svg');attr(el,'viewBox','0 0 1000 441');drawWin(el,2,'p',false,false,solo);frame(g4,el,solo?'<b>单人带回 · 仅持握者获得 ×1</b>':'<b>双人合抬 · 最终两人各获得 ×1</b>')}
+ q.insertAdjacentHTML('beforeend','<p style="margin-top:8pt">只显示对应的成功页。家具直送店铺，不占背包或仓库。<br>待确认：持握者在圈外须进圈起算；始终单拖不带出家具。</p>');
 }
 window.addEventListener('beforeprint',drawPaper);window.addEventListener('afterprint',()=>{$('paper').innerHTML=''});
 
