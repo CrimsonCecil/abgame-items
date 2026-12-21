@@ -78,6 +78,13 @@ details[open]>.more::before{transform:rotate(90deg)}
 .ua .s{color:var(--mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1}
 .ua em{font-style:normal;font-size:11px;color:var(--fa);border:1px solid var(--ln2);border-radius:99px;padding:0 7px;flex:none}
 .ua u{text-decoration:none;font-size:11px;font-weight:700;color:#fff;background:#E8643C;border-radius:99px;padding:0 7px;flex:none}
+.story-link{display:flex;align-items:center;gap:16px;padding:14px 18px;margin-bottom:10px;scroll-margin-top:18px}
+.story-link:hover,.story-link:focus-visible,.story-link:target{border-color:#538979;background:#F5FBF8}
+.story-link .story-text{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;flex:1;min-width:0}
+.story-link b{font-weight:600}
+.story-link small{color:#716A62;font-size:13px}
+.story-link .open-story{color:#116D5A;font-weight:600;font-size:13px;white-space:nowrap}
+@media(max-width:620px){.story-link{gap:10px;padding:12px 14px}.story-link .story-text{display:grid}}
 .tapd{padding:14px 18px}
 .tapd>summary{display:flex;align-items:center;gap:10px}
 .tapd>summary b{font-weight:600}
@@ -95,7 +102,7 @@ details[open]>.more::before{transform:rotate(90deg)}
 @media (prefers-reduced-motion:reduce){.rig *{animation-play-state:paused!important}}
 </style></head><body>
 <main>
-<div class="top"><span class="brand"><span>AB</span>ABGame</span><span class="sp"></span><span>更新 12-16</span></div>
+<div class="top"><span class="brand"><span>AB</span>ABGame</span><span class="sp"></span><span>更新 12-21</span></div>
 <header class="ttl"><h1>需求总览</h1><p>所有策划案的统一入口。</p></header>
 
 <div class="lab">模块</div>
@@ -177,6 +184,10 @@ details[open]>.more::before{transform:rotate(90deg)}
 <section class="box upd"><a class="ua" href="duo-carry/furniture/"><time datetime="2026-12-16">12-16</time><span class="dot" style="--c:#116D5A"></span><b>双人搬家具</b><i>V0.4</i><span class="s">松手后双方重计、单人带回家具与重新合抬</span><em>玩法</em><u>新</u></a><a class="ua" href="功能战利品/V0.8/ABGame_功能战利品策划_V0.8.html"><time datetime="2026-12-07">12-07</time><span class="dot" style="--c:#E7A21E"></span><b>功能战利品</b><i>V0.8</i><span class="s">嗷呜座机开发需求 · 美术与音效清单</span><em>物品</em><u>新</u></a><a class="ua" href="duo-carry/"><time datetime="2026-12-04">12-04</time><span class="dot" style="--c:#3F643C"></span><b>双人搬运</b><i>调研</i><span class="s">7 个实机案例 · 合抬玩法评估</span><em>玩法</em><u>新</u></a><a class="ua" href="药品/V0.4/ABGame_药品策划_V0.4.html"><time>11-20</time><span class="dot" style="--c:#E05A6D"></span><b>药品</b><i>V0.4</i><span class="s">仅小血瓶回血 · 瞬回 +35</span><em>物品</em><u>新</u></a><a class="ua" href="互动/index.html"><time>11-20</time><span class="dot" style="--c:#E2557A"></span><b>互动动作</b><i>V0.4</i><span class="s">首批 3 + 3 · 表演机位 · 旁置双人键</span><em>互动</em><u>新</u></a><a class="ua" href="精灵球/V0.4/ABGame_拍立得怪怪_第一人称_V0.4.html"><time>11-19</time><span class="dot" style="--c:#3D8FF0"></span><b>精灵球</b><i>V0.4</i><span class="s">第一人称拍照抓怪</span><em>物品</em><u>新</u></a><a class="ua" href="武器/V0.9/ABGame_武器策划_V0.9.html"><time>11-13</time><span class="dot" style="--c:#E8643C"></span><b>武器</b><i>V0.9</i><span class="s">处理 27 条意见</span><em>物品</em></a><a class="ua" href="总目录/V1.9/index.html"><time>11-11</time><span class="dot" style="--c:#2A9E86"></span><b>物品 & 背包系统</b><i>V1.9</i><span class="s">仓库灰置改图示</span><em>物品</em></a><a class="ua" href="功能战利品/V0.4/ABGame_功能战利品策划_V0.6.html"><time>11-06</time><span class="dot" style="--c:#E7A21E"></span><b>功能战利品</b><i>V0.6</i><span class="s">第二轮评审</span><em>物品</em></a></section>
 
 <div class="lab">TAPD</div>
+<a class="box story-link" id="map-return" href="https://tapd.woa.com/tapd_fe/70156925/story/detail/1070156925139200871" target="_blank" rel="noopener noreferrer">
+  <span class="story-text"><b>地图回弹</b><small>长按空白处拖动镜头，查看房间内的其他区域</small></span>
+  <span class="open-story">查看原单 <span aria-hidden="true">↗</span></span>
+</a>
 <details class="box tapd"><summary><span class="more"></span><b>需求快照 11-19</b><span class="muted" style="color:var(--mu)">753 条 · 父 251 / 子 502</span><span class="sp"></span><span class="tip r" tabindex="0" data-tip="只读同步，以线上为准
 本地快照：道具/需求/">i</span></summary>
   <div class="sb"><b style="width:50.60%;background:#B9B1A6" title="规划中 381"></b><b style="width:32.27%;background:#2A9E86" title="已实现 243"></b><b style="width:12.62%;background:#3D8FF0" title="转测试 95"></b><b style="width:4.52%;background:#E7A21E" title="其他 34"></b></div><div class="leg"><span><span class="dot" style="--c:#B9B1A6"></span>规划中 381</span><span><span class="dot" style="--c:#2A9E86"></span>已实现 243</span><span><span class="dot" style="--c:#3D8FF0"></span>转测试 95</span><span><span class="dot" style="--c:#E7A21E"></span>其他 34</span></div>
