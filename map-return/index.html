@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="ABGame 局内镜头需求。长按空地拖动查看当前房间，松开后回到角色的跟随位。含可调 Demo、视频、边界图和验收场景。">
+<meta name="description" content="ABGame 局内镜头需求。长按非 UI 区域拖动查看当前房间，松开后回到角色的跟随位。含可调 Demo、视频、边界图和验收场景。">
 <title>地图回弹 · ABGame 局内镜头 V0.1</title>
 <style>:root{--ink:#2b2621;--muted:#71665a;--green:#116d5a;--line:#dfd3bd;--cream:#fffaf0;--navy:#162d3b;--gold:#ffd068;--shadow:0 4px 0 #a6825519}
 *{box-sizing:border-box}
@@ -81,26 +81,36 @@ footer{margin:36px 0 0;padding:22px 0 35px;border-top:1px solid var(--line);font
 @media(min-width:931px) and (max-height:790px){nav{height:52px}.heading{padding:15px 0 14px}h1{font-size:33px}.heading p{font-size:16px;margin-top:3px}.playbar{padding-block:10px}.panel{padding-block:14px}.slider{margin-bottom:10px}.stage{max-width:calc((100vh - 230px) * 1.778);min-width:100%}.lab{grid-template-columns:minmax(0,1fr) 308px}.wrap{max-width:1170px}.note{font-size:14px;margin-top:12px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 @media print{header,.playbar,.chapters,.videoLink,.action,video,.cinema,footer{display:none}*{box-shadow:none!important;print-color-adjust:exact}body{background:white;font-size:12px}.sheet,.steps,.lab,tr{break-inside:avoid}.sheet{padding:12px}.scroll{overflow:visible}table{font-size:12px;min-width:0}th,td{padding:6px}.sec{margin-top:20px}.twins,.lab,.split{grid-template-columns:1fr 1fr}.wrap{width:100%}}
+
+.dirs,.flow{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:14px}
+.dirs button,.flow span{flex:1;background:#fffbf2;border:1px solid var(--line);border-radius:10px;padding:9px 0;text-align:center;color:#186555}
+.dirs button:hover,.dirs button[aria-pressed=true],.flow .active{background:#116d5a;color:white}
+.flow{margin:17px 0 0;color:#89755f}.flow span{font-size:16px;font-weight:700}
+.branch{display:grid;grid-template-columns:auto auto 1fr;gap:12px;margin-top:16px;align-items:center}
+.branch b,.branch span{padding:10px;background:#e2f1e7;border-radius:9px}.branch b:first-child,.branch span:nth-child(3){background:#fbe5df}
+.loadRef,iframe{margin-top:16px}iframe{border:0;width:100%;aspect-ratio:16/9;border-radius:10px}
+@media(max-width:650px){.dirs,.flow{gap:3px;font-size:11px}.flow span{font-size:12px}.dirs button{font-size:11px}.branch{font-size:13px;gap:6px}}
+@media(min-width:931px) and (max-height:790px){.dirs button{padding:5px 0}.heading{padding:10px 0}.lab{grid-template-columns:minmax(0,1fr) 320px}}
 </style>
 </head>
 <body>
 <header><nav class="wrap"><a href="https://abgame-review.kccecil.com/abgame-items/#map-return" class="brand"><i>AB</i>需求总览</a>
-<div class="nav"><a href="#demo">交互演示</a><a href="#gesture">起手判定</a><a href="#bounds">拖动范围</a><a href="#return">回位曲线</a><a href="#film">视频</a><a href="#test">验收</a></div>
+<div class="nav"><a href="#demo">交互演示</a><a href="#gesture">起手判定</a><a href="#bounds">拖动范围</a><a href="#return">回位曲线</a><a href="#film">视频</a><a href="#refs">实机参考</a><a href="#test">验收</a></div>
 <a class="jump" target="_blank" rel="noopener noreferrer" href="https://tapd.woa.com/tapd_fe/70156925/story/detail/1070156925139200871">TAPD 原单 ↗</a></nav></header>
 <main class="wrap">
 <section id="demo">
 <div class="heading">
 <div><h1>地图回弹 <small>V0.1 · 讨论稿</small></h1>
-<p>长按空地拖动画面，查看同一房间的其他位置。<strong>手指松开，镜头滑回角色的跟随位。</strong></p></div>
-<a href="#film" class="videoLink"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="currentColor"/><path d="M8 6L14 10L8 14Z" fill="white"/></svg>看 22 秒视频</a>
+<p>长按非 UI 区域拖动画面，查看同一房间的其他位置。<strong>手指松开，镜头滑回角色的跟随位。</strong></p></div>
+<a href="#film" class="videoLink"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="currentColor"/><path d="M8 6L14 10L8 14Z" fill="white"/></svg>看 23 秒视频</a>
 </div>
 <div class="lab">
 <div class="stage">
-<div class="theater">
+<div class="dirs"><button data-dir="0">← 左拖 · 看右</button><button data-dir="1">→ 右拖 · 看左</button><button data-dir="2">↓ 下拖 · 看上</button><button data-dir="3">↑ 上拖 · 看下</button></div><div class="theater">
 <canvas id="game" width="1280" height="720" aria-label="教室镜头 Demo。在黄色光圈处长按再向左拖，也可点击下方自动演示。"></canvas>
 <div class="playbar"><button id="play" class="primary">▶ 演示一遍</button><button id="slow" aria-pressed="false">回位慢放</button><button id="mask" aria-pressed="false">显示禁区</button>
 <div class="stats">偏移 <b id="distance">0.00 m</b><span>镜距 <b id="mag">1.00×</b></span></div></div></div>
-<div class="note"><i></i><span id="status" role="status">按住黄色光圈，等圆环填满再向左拖，找到右侧的宝箱。</span></div>
+<div class="note"><i></i><span id="status" role="status">在非 UI 区域长按并拖动，松开回位。</span></div>
 </div>
 <aside class="panel">
 <div class="row"><h3>镜头调试</h3><button id="reset" class="link">恢复默认</button></div>
@@ -110,25 +120,18 @@ footer{margin:36px 0 0;padding:22px 0 35px;border-top:1px solid var(--line);font
 <details id="extra"><summary>手指容差、画幅与墙边留白</summary><label class="select">画面比例<select id="aspect"><option value="1280">16 ∶ 9</option><option value="1600">20 ∶ 9</option><option value="960">4 ∶ 3</option></select></label><div id="extras"></div></details>
 </aside>
 </div>
-<p class="legend">调参会重置本次手势，同步更新下方图解。点「演示一遍」按当前参数重放。小地图的黄框代表视野，绿点代表角色。</p>
-</section>
+<div class="flow"><span>◎ 长按</span> → <span>✥ 拖动</span> → <span>Ⅱ 按住停留</span> → <span>↶ 松手回位</span></div></section>
 
 <section id="gesture">
 <div class="sec"><span>01</span><h2>从哪里可以开始拖动？</h2></div>
-<div class="steps">
-<div><em>按下</em><b>检查落点</b><p>只有空地进入计时。控件、角色和物件保留原操作。</p></div>
-<div><em>长按</em><b id="holdText">保持 250 ms</b><p id="slopText"></p></div>
-<div><em>拖动</em><b>抓住地面移动</b><p>手指向左，场景左移，右边露出。停手就停，滑过按钮也不触发。</p></div>
-<div><em>松手</em><b id="backText">500 ms 回位</b><p>没有惯性滑行。镜头回到正常跟随点，恢复后可再次起拖。</p></div>
-</div>
 <div class="sheet split">
-<div><figure><canvas id="zones" width="1280" height="720" aria-label="起手区域示意。红色为不可起拖的控件、角色、课桌和屏幕边缘。"></canvas>
-<figcaption><span><i class="swatch mint"></i>可起拖的地面</span><span><i class="swatch red"></i>不可起拖</span><a href="#demo" id="tryZones">在 Demo 试判定 ↑</a></figcaption></figure></div>
-<div class="copy">
-<h3>只在按下那一刻判断归属</h3>
-<p><strong>先判 UI。</strong>从安全区内沿向里再留 24 设计像素，屏幕边缘、摇杆热区、按钮、小地图、状态栏和弹窗均排除。可点击热区外扩 12 像素，透明且不接收输入的装饰层穿透。</p>
-<p><strong>再判场景。</strong>镜头射线首次命中本房间地面才有效。角色、队友、怪物、家具、掉落物、墙与门的交互区优先，投影热区同样外扩 12 像素。阴影、地贴和无碰撞的纸片视作地面。</p>
-<p>图中按 720 高度等比换算，边界线算禁区。Demo 用物件包围框模拟命中。红色遮罩和触点轨迹仅供调试。</p>
+<div><figure><canvas id="zones" width="1280" height="720" aria-label="起手区域示意，红色为 UI 热区。"></canvas>
+<figcaption><span><i class="swatch mint"></i>可拖区域</span><span><i class="swatch red"></i>UI 禁区</span><a href="#demo" id="tryZones">试一下 ↑</a></figcaption></figure></div>
+<div class="copy"><h3>按下时，手指碰到 UI 了吗？</h3>
+<div class="branch"><b>碰到 UI</b><i>→</i><span>交给 UI，滑出去也不拖镜头</span>
+<b>没碰到</b><i>→</i><span id="holdText"></span></div>
+<p>角色、队友、桌椅、地面、墙面均可起拖。拖过按钮不会误触。UI 展开或收起时，按实际热区更新禁区。</p>
+<p id="slopText"></p><strong id="backText"></strong>
 </div></div>
 <details class="more"><summary>短按、抢操作与异常中断</summary>
 <div class="rulegrid">
@@ -148,25 +151,18 @@ footer{margin:36px 0 0;padding:22px 0 35px;border-top:1px solid var(--line);font
 </figure>
 <div class="copy">
 <h3>取偏移圆和房间边界的交集</h3>
-<p>先按常规跟随逻辑求出基准点 B。镜头中心 C 以 B 为圆心移动，斜拖也只有一个总半径。视野边缘先撞墙就沿墙滑，不累计被挡住的距离，反向拖动立即离墙。</p>
-<div class="readout"><div><b id="dims"></b><span>当前可见宽 × 深</span></div><div><b id="limit"></b><span>最大合位移</span></div></div>
+<p>以正常跟随点为圆心。先碰墙就停，沿墙还能滑。反向拖动立即离墙。</p><div class="readout"><div><b id="dims"></b><span>当前可见宽 × 深</span></div><div><b id="limit"></b><span>最大合位移</span></div></div>
 <p id="rangeText"></p>
 <p id="explain"></p>
 <div class="row start"><button class="action" id="rangePlay">看范围变化</button><a href="#demo">调半径与画幅 ↑</a></div>
 </div></div>
-<div class="twins">
-<div class="sheet"><h3>默认只平移</h3><p>俯角、朝向、视场角和镜距保持日常值，拖多远取决于手指实际位移。角色不会因拖动走路、转向或拾取物品。世界继续运行，角色暂时出屏时用边缘箭头指向它。</p>
-<p><strong>拉远对照</strong>　把最大镜距调到 1.00× 以上，按当前偏移比例增大镜距，最大增加 30%。视角和视场角不变。镜距增大后，重新计算画幅与可达范围。</p></div>
-<div class="sheet"><h3>到墙边只露出本房间</h3><p>墙边留白只展示墙体或遮罩，沿用房间的可见性规则。门口不触发换房，墙外不显示邻室人物、道具或未解锁内容。拖动不扩大探测、索敌、拾取与交互距离。</p>
-<p>若一个方向的画幅已覆盖房间和留白，就把这一轴固定在两端中点。两轴都锁定时保留原操作，不进入看房状态。</p></div>
-</div>
-<details class="more"><summary>换算方式、默认教室算例与引擎接入</summary>
+<div class="twins"><div class="sheet"><h3>默认只平移</h3><p>角色不移动，朝向、俯角与视场角不变。镜距调高后，拖得越远看得越广，松手同步恢复。</p></div><div class="sheet"><h3>只看当前房间</h3><p>墙外遮挡，不揭示邻室，不扩大探测或交互距离。能看全的轴锁定在中点，两轴都锁定时不接管。</p></div></div><details class="more"><summary>换算方式、默认教室算例与引擎接入</summary>
 <div class="detailsBody">
 <p>以房间地面左上角为原点，向右为 X 正向，向下为 Y 正向。所有长度以米计。用当前帧与上一帧触点在同一相机下的地面交点差，乘跟手倍率并取反，加到上一帧中心。玩家按住不动时不再推进。长按达标时以当前指位为起点，消除按下时的轻微抖动。</p>
 <code>C候选 = C上帧 − 触点地面位移 × 跟手倍率<br>镜距倍率 = 1 + (最大镜距倍率 − 1) × |C − B| / R<br>X ∈ [左视距 − 左留白, 房宽 + 右留白 − 右视距]<br>Y ∈ [上视距 − 上留白, 房深 + 下留白 − 下视距]</code>
 <p>先把合位移截在半径 R 内，再把中心限制在上述区间。若拉远，按新视距复算边界，保证最终位置同时满足两项约束。Demo 用等比缩放的平面画幅模拟。UE 使用镜头视锥四角与地面交点的最外沿，分别计算上下左右视距。异形房间沿用关卡提供的相机限制区与遮罩。</p>
 <p><b>默认算例</b>　房间 16 × 12，画幅 10 × 7.2，左右各留 0.5、上留 2、下留 0.5。中心 X 为 4.5 至 11.5，Y 为 1.6 至 8.9。B 在 (7, 5.6)，半径 4.5，单独向左最多 2.5，向右 4.5，向上 4，向下 3.3。以 1280 × 720 为例，手指左移 256 像素，中心右移 2 米。</p>
-<p>原教室附件以俯角 56°、镜距 11.5 m、垂直视场角 36° 做测试。这里沿用原回位时长与曲线，改用空地长按后直接拖动。局内实际相机沿用当前项目配置，无需按示意画面重设。</p>
+<p>原教室附件以俯角 56°、镜距 11.5 m、垂直视场角 36° 做测试。这里沿用原回位时长与曲线，改用在非 UI 区域长按后直接拖动。局内实际相机沿用当前项目配置，无需按示意画面重设。</p>
 </div></details>
 </section>
 <section id="return">
@@ -176,11 +172,11 @@ footer{margin:36px 0 0;padding:22px 0 35px;border-top:1px solid var(--line);font
 <div class="scrub"><label for="sample">取样时间</label><input id="sample" type="range" min="0" max="100" value="50"><output id="sampleT"></output></div></figure>
 <div class="copy">
 <h3 id="curveTitle"></h3>
-<p>松手当帧记录镜头中心和镜距，立即开始回位。每帧重新求角色当前的跟随点，角色被推走也能接上。若角色贴墙，终点仍服从房间边界。</p>
+<p>按住不动，画面停住。松手后直接滑向最新跟随点。贴墙时以受限构图为准。</p>
 <div class="readout"><div><b id="rate"></b><span>已回位</span></div><div><b id="left"></b><span>剩余偏移 · 按满半径算</span></div></div>
 <p id="curveMsg"></p>
 <code id="formula"></code>
-<p>u 是已过时间除以回位时长，限在 0 至 1。中心与镜距共用进度，每帧校验墙体。结束时偏移归零，镜距恢复 1 倍，不越过终点，也不叠加第二次平滑。</p>
+<p>u = 已过时间 ÷ 回位时长，限在 0 至 1。镜距和偏移一起恢复，无惯性、无过冲。</p>
 <div class="row start"><button class="action" id="curvePlay">慢放回位曲线</button><a href="#demo">切换曲线 ↑</a></div>
 </div></div>
 </section>
@@ -190,17 +186,15 @@ footer{margin:36px 0 0;padding:22px 0 35px;border-top:1px solid var(--line);font
 <div class="cinema">
 <video id="movie" controls playsinline preload="metadata" poster="map-return.jpg" src="map-return.mp4" aria-label="地图回弹 Demo 实录，画面内含中文字幕"></video>
 <div class="chapters">
-<button data-time="0"><time>00:00</time><b>先检查落点</b><span>从课桌起手，镜头保持不动。</span></button>
-<button data-time="3.6"><time>00:03.6</time><b>向左拖，看右边</b><span>教室跟手移动，露出右侧宝箱。</span></button>
-<button data-time="8.6"><time>00:08.6</time><b>对比拉远</b><span>最大镜距 1.20×，注意墙边与小地图。</span></button>
-<button data-time="15.1"><time>00:15.1</time><b>贴墙松手</b><span>回到正常跟随构图，角色仍在左侧。</span></button>
-</div></div>
-<p class="legend">录制自本页 Demo，后两段的回位放慢至 ¼ 速。录像保留录制时的配置，调参效果请看<a href="#demo">实时演示</a>。</p>
-</section>
-
+<button data-time="0"><time>00:00</time><b>只排除 UI</b></button><button data-time="3"><time>00:03</time><b>左拖 · 看右侧</b></button><button data-time="8"><time>00:08</time><b>右拖 · 看左侧</b></button><button data-time="13"><time>00:13</time><b>下拖 · 看上方</b></button><button data-time="18"><time>00:18</time><b>上拖 · 看下方</b></button>
+</div></div><p class="legend">ABGame 网页原型录制。圆点代表手指，消失表示松手。每段停留 1 秒，回位用时 0.5 秒。</p></section>
+<section id="refs"><div class="sec"><span>↗</span><h2>其他游戏怎么拖视野？</h2></div>
+<div class="twins">
+<div class="sheet"><h3>王者荣耀 · 露手三指操作</h3><p>看右手食指怎样避开技能键，在画面上滑动。</p><button class="action loadRef" data-vid="BV1PA411B7Yq">▶ 加载实机视频</button><p><a href="https://www.bilibili.com/video/BV1PA411B7Yq/" target="_blank" rel="noopener noreferrer">露手三指操作 · v古城少年 ↗</a></p></div><div class="sheet"><h3>王者荣耀 · 拖动视野教学</h3><p>对照移动与拖视野分别由哪根手指负责。</p><button class="action loadRef" data-vid="BV1gR4y137VV">▶ 加载实机视频</button><p><a href="https://www.bilibili.com/video/BV1gR4y137VV/" target="_blank" rel="noopener noreferrer">拖动视野教学 · 易道电竞醉易 ↗</a></p></div>
+</div><p class="legend">视频由哔哩哔哩提供，部分环境需登录原站。仅参考分指操作与视野移动。ABGame 的长按时间、回位曲线由上方 Demo 单独控制。</p></section>
 <section id="test">
 <div class="sec"><span>05</span><h2>开发与验收</h2></div>
-<div class="sheet">
+<details class="more"><summary>配置表、验收用例与资源清单</summary><div class="sheet">
 <h3>配置表 <small>建议初值与本次试调</small></h3>
 <div class="scroll"><table><thead><tr><th>配置项</th><th>初值</th><th>试调值</th><th>调试范围与作用</th></tr></thead><tbody id="params"></tbody></table></div>
 <p class="legend">以上为本版建议值。触点坐标按屏幕高度换算到 720 设计像素，时间以毫秒计。手势与镜头偏移仅在本机生效。</p>
@@ -209,9 +203,8 @@ footer{margin:36px 0 0;padding:22px 0 35px;border-top:1px solid var(--line);font
 <div class="scroll"><table><thead><tr><th>场景</th><th>操作</th><th>预期结果</th></tr></thead>
 <tbody>
 <tr><td>时间与容差</td><td>空地按 249 ms 抬起，再试 250 ms。计时内分别移动 10 和 11 设计像素。</td><td>249 ms 无接管。250 ms 且未超过 10 时可拖，超过 10 取消，长按达标时画面无跳动。</td></tr>
-<tr><td>边缘与物件</td><td>在距安全区边缘 24 像素处、摇杆边、桌上、角色上按住后移到空地。</td><td>均不能起拖。反向从有效空地长按后划过按钮，按钮不触发。</td></tr>
-<tr><td>手指与角色</td><td>在教室按住黄圈向左拖 256 设计像素，再停住 1 秒。</td><td>中心向右 2 m 后停住。角色世界坐标、朝向与交互距离不变，镜距 1.00×。</td></tr>
-<tr><td>贴墙与斜拖</td><td>从教室向左探到墙，沿墙斜拖，再反向。另从中间斜拖至极限。</td><td>X 最小 4.5 m，沿墙仍能纵移。反向立即响应，合位移 ≤ 4.5 m，不显示邻室。</td></tr>
+<tr><td>UI 与场景</td><td>分别从摇杆、背包、角色、桌椅、无 UI 的屏幕边缘起拖。</td><td>前两者只响应 UI。其余均可拖，滑过按钮不触发。</td></tr><tr><td>手指与角色</td><td>在教室按住黄圈向左拖 256 设计像素，再停住 1 秒。</td><td>中心向右 2 m 后停住。角色世界坐标、朝向与交互距离不变，镜距 1.00×。</td></tr>
+<tr><td>贴墙与斜拖</td><td>向右拖到左墙，再斜拖和反向拖</td><td>X 最小 4.5 m，沿墙仍能纵移。反向立即响应，合位移 ≤ 4.5 m，不显示邻室。</td></tr>
 <tr><td>画幅与小房间</td><td>比较 16∶9 与 20∶9，再切到默认画幅的小房间。</td><td>宽屏横向余量缩小。小房间两轴锁定，长按无抖动、无回位动画。</td></tr>
 <tr><td>松手回位</td><td>从偏移 4 m 处松手。对照 30 与 60 帧运行，再试贴左墙。</td><td>250 ms 时理论剩余 0.5 m，500 ms 时归零。容差一渲染帧，终点误差 ≤ 1 cm。贴墙角色保持在左侧。</td></tr>
 <tr><td>拉远与打断</td><td>最大镜距设 1.20×，拖动中触发系统取消或加第二指，回位时再长按。</td><td>偏移和镜距同步恢复。新手势不叠加，回位结束须重新按下。第二指原功能不受阻。</td></tr>
@@ -219,12 +212,12 @@ footer{margin:36px 0 0;padding:22px 0 35px;border-top:1px solid var(--line);font
 </tbody></table></div>
 </div>
 <div class="sheet resources"><h3>所需资源</h3><div class="rulegrid">
-<p><b>客户端</b>接入单指长按和手势取消、镜头平移与回位、调参配置。复用当前跟随点、交互射线和房间裁切。</p>
+<p><b>客户端</b>接入单指长按和手势取消、镜头平移与回位、调参配置。复用当前跟随点、UI 命中检测和房间裁切。</p>
 <p><b>关卡</b>提供当前房间限制区、各方向留白与邻室遮罩。门与墙的显示仍跟随角色所属房间。</p>
-<p><b>界面</b>复用长按进度环和离屏方向箭头。无需新增常驻按钮、动作或音效。示意图的准星、遮罩和读数仅供评审。</p>
+<p><b>界面</b>复用长按进度环和离屏方向箭头。无需新增常驻按钮、动作或音效。示意图的触点、遮罩和读数仅供评审。</p>
 <p><b>联调依赖</b><a target="_blank" rel="noopener noreferrer" href="https://tapd.woa.com/tapd_fe/70156925/story/detail/1070156925139200848">房间内限制镜头范围 ↗</a><br><a target="_blank" rel="noopener noreferrer" href="https://tapd.woa.com/tapd_fe/70156925/story/detail/1070156925139200736">房间下沿墙体隐藏 ↗</a></p>
 </div></div>
-</section>
+</details></section>
 <footer>ABGame　/　局内镜头　/　地图回弹 V0.1<a href="#demo">回到演示 ↑</a></footer>
 </main>
 <script>'use strict';
@@ -506,33 +499,72 @@ function rabbit(c,x,y){
  })
 }
 
-function regions(cam,art){
- const w=cam.p.aspect,z=cam.zoom,h=720,px=cam.toScreen(cam.player),edge=24;
- const boxes=[];
- function box(x,y,w,h,why,pad=0){boxes.push({x:x-pad,y:y-pad,w:w+pad*2,h:h+pad*2,why})}
- box(0,0,w,edge,'屏幕边缘');box(0,h-edge,w,edge,'屏幕边缘');box(0,edge,edge,h-2*edge,'屏幕边缘');box(w-edge,edge,edge,h-2*edge,'屏幕边缘');
- box(31,28,222,54,'状态栏',12);box(w-222,28,190,143,'小地图',12);
- box(57,532,141,141,'移动摇杆',12);
- box(w-158,531,114,114,'交互键',12);box(w-265,590,85,85,'背包',12);
- box(px.x-48/z,px.y-140/z,96/z,155/z,'角色',12);
- for(let b of art.obstacles){
-   let q=cam.toScreen({x:b.x/128,y:b.y/100});box(q.x,q.y,b.w/z,b.h/z,b.what,12)
- }
+function regions(cam){
+ const w=cam.p.aspect,k=Math.min(1,w/1380),boxes=[];
+ function add(x,y,b,h,why,round=false){boxes.push({x,y,w:b,h,why,round})}
+ function circle(x,y,r,name){add(x-r,y-r,r*2,r*2,name,true)}
+ add(20,19,308*k,57*k,'学生行为准则');
+ add(w/2-173*k,0,346*k,80*k,'倒计时');
+ circle(w-97*k,111*k,82*k,'小地图');circle(w-206*k,53*k,22*k,'设置');
+ circle(w*.15,551,101*k,'移动摇杆');
+ add(w/2-335*k,720-162*k,670*k,151*k,'快捷栏与状态条');
+ for(const [dx,y,r,name] of [[205,554,68,'武器'],[326,615,43,'奔跑'],[320,466,43,'跳跃'],[198,391,43,'技能'],[316,342,39,'交互']])circle(w-dx*k,y,r*k,name);
  return boxes
 }
 function reject(cam,art,pt){
- for(const b of regions(cam,art))if(pt.x>=b.x&&pt.x<=b.x+b.w&&pt.y>=b.y&&pt.y<=b.y+b.h)return b.why;
- let q=cam.toFloor(pt);
- if(q.x<0||q.x>cam.room.w||q.y<0||q.y>cam.room.h)return '墙面或房间外';
+ for(const b of regions(cam)){
+  const x=pt.x-b.x,y=pt.y-b.y;
+  if(b.round?Math.hypot(x-b.w/2,y-b.h/2)<=b.w/2:x>=0&&x<=b.w&&y>=0&&y<=b.h)return b.why
+ }
  return ''
 }
-function findStart(cam,art){
- for(const ry of [.65,.67,.64,.7,.48,.36,.53,.58,.4,.78,.28,.46,.24])
- for(const rx of [.72,.69,.61,.66,.77,.58,.8,.55,.5,.4,.35]){
-  let pt={x:rx*cam.p.aspect,y:ry*720};if(!reject(cam,art,pt))return pt
+function findStart(cam){return {x:cam.p.aspect*.68,y:420}}
+function hud(c,cam,mask){
+ const w=cam.p.aspect,k=Math.min(1,w/1380),{rect,oval,label,line,path,local}=brushes(c);
+ const white='#fffcf1',dark='#071f28ce';
+ for(const b of regions(cam)){
+  local(b.x+b.w/2,b.y+b.h/2,()=>{
+   c.scale(k,k);
+   const r=b.w/(2*k);
+   if(b.why==='学生行为准则'){
+    rect(-154,-28,308,56,17,dark,'#98cfc99c',3);label('❶  学生行为准则    ▾',0,1,26,'#c0ddde')
+   }else if(b.why==='倒计时'){
+    rect(-173,-40,346,80,16,dark);label('距离撤离点开启还有',0,-19,16,white);label('07 : 11',0,11,34,white);
+    label('2K',-132,-6,23,aqua);label('0',134,-6,23,'#ed5f59')
+   }else if(b.why==='小地图'){
+    oval(0,0,r,r,dark,'#69959a77');rect(-45,-40,90,80,2,'#124a4e','#1c9089');
+    rect(-70,-9,140,24,1,'#155758');path([[-7,-11],[12,0],[-4,10]],aqua);
+    label('东侧教室',0,63,17,white)
+   }else if(b.why==='快捷栏与状态条'){
+    rect(-331,-62,662,113,48,'#0c1f28aa');
+    oval(-291,5,40,40,'#f4a178',ink,3);oval(-291,7,27,24,white,ink);
+    for(let a of [-1,1]){oval(-291+a*12,-15,7,15,white,ink,2,.25*a);oval(-291+a*10,8,3,5,ink)}
+    for(let i=0;i<5;i++)rect(-246+i*95,-74,88,89,10,'#071b23b0',i?'#86979244':'#a3e4d5',3);
+    function knife(){rect(-9,-27,26,39,3,'#bbbdbc',ink,2);rect(-7,10,9,23,3,'#654432',ink,2);line([[-6,-24],[-6,9]],white,3)}
+    local(-203,-30,knife);local(-105,-29,()=>{rect(-28,-14,57,24,7,'#31cb83',ink,3);rect(3,7,15,25,5,'#ffad46',ink,3);oval(-20,-4,9,12,gold)},.23);
+    rect(-246,23,495,16,6,'#ce4c53');label('90 / 90',0,31,15,white);
+    rect(-192,48,383,9,4,'#4088bc');label('100 / 100',0,52,12,white);
+    rect(274,-19,38,37,9,null,white,4);rect(280,-3,26,15,3,null,white,3)
+   }else if(b.why==='移动摇杆'){
+    oval(0,0,r,r,'#15233035');oval(0,0,44,44,'#9c9fa2d9')
+   }else{
+    oval(0,0,r,r,'#17273485',r===43?white:'#eee2',r===43?5:2);
+    if(b.why==='武器'){rect(-14,-43,36,54,4,'#aaa9ac',ink);rect(-11,8,13,34,4,'#523939',ink)}
+    else if(b.why==='交互'){oval(-4,4,16,12,white);for(let j=0;j<4;j++)oval(-16+j*9,-7,4,9,white)}
+    else if(r===43&&b.why!=='技能'){
+     oval(8,-19,7,7,white);line([[-15,-6],[-6,-12],[7,0],[20,-10]],white,6);
+     line([[0,-6],[-12,9],[-22,19]],white,8);line([[-7,3],[7,10],[1,23]],white,7);
+     if(b.why==='跳跃')line([[-24,3],[-24,-18],[-30,-10],[-24,-18],[-18,-10]],white,3)
+    }else label(b.why==='设置'?'⚙':'★',0,0,r*1.38,white)
+   }
+  })
  }
- return null
+ if(mask){
+  rect(0,0,w,720,0,'#21f3c42b');
+  for(const b of regions(cam))rect(b.x,b.y,b.w,b.h,b.round?b.w/2:0,'#ef3e57a1','#ffb19e',3)
+ }
 }
+
 const phaseLabel={idle:'正常跟随',hold:'长按判定',pan:'拖动查看',return:'松手回位',deny:'不可起拖'};
 function drawScene(canvas,cam,art,opts={}){
  const c=canvas.getContext('2d'),w=cam.p.aspect,h=720,sz=canvas.width/w;
@@ -547,18 +579,6 @@ function drawScene(canvas,cam,art,opts={}){
  let vignette=c.createRadialGradient(w*.49,347,165,w*.49,360,w*.612);
  vignette.addColorStop(0,'#09192f00');vignette.addColorStop(.76,'#0918304d');vignette.addColorStop(1,'#031326b5');
  rect(0,0,w,h,0,vignette);
- if(opts.mask){
-  const a=cam.toScreen({x:0,y:0}),b=cam.toScreen({x:cam.room.w,y:cam.room.h});
-  rect(0,0,w,h,0,'#36eac929');
-  for(const r of regions(cam,art).concat([{x:0,y:0,w,h:Math.max(a.y,0)},{x:0,y:b.y,w,h:Math.max(0,h-b.y)},{x:0,y:0,w:Math.max(a.x,0),h},{x:b.x,y:0,w:Math.max(0,w-b.x),h}])){
-   if(r.w<=0||r.h<=0)continue;
-   rect(r.x,r.y,r.w,r.h,0,'#cb405970','#ff9a8c',2)
-  }
- }
- if(cam.phase==='pan'||cam.phase==='return'){
-   c.save();c.setLineDash([9,9]);let b=cam.toScreen(cam.home);line([[b.x,b.y],[w/2,360]],'#fff9',2.5);c.restore();
-   local(w/2,360,()=>{oval(0,0,10,10,null,cream,2.5);for(let i=0;i<4;i++){line([[16,0],[23,0]],cream,3);c.rotate(Math.PI/2)}})
- }
  // 若角色离开可读区，用屏幕边缘的方向箭头定位，镜头不会拉动角色。
  if(pl.x<43||pl.x>w-43||pl.y<112||pl.y>h-15){
    let x=clamp(pl.x,50,w-50),y=clamp(pl.y-52,111,666);
@@ -567,45 +587,17 @@ function drawScene(canvas,cam,art,opts={}){
    if(y<187&&x>w-240)y=211;
    local(x,y,()=>{oval(0,0,26,26,dark,aqua,3);path([[15,0],[-9,13],[-4,0],[-9,-13]],aqua)},Math.atan2(pl.y-52-y,pl.x-x))
  }
- const color=cam.phase==='deny'?'#ff9787':cam.phase==='pan'?gold:aqua;
- rect(31,28,222,54,27,dark,'#ffffff38');
- oval(58,55,7,7,color);label(cam.blocked||phaseLabel[cam.phase],80,55,23,cream,'left');
- line([[193,43],[193,67]],'#aec5ce77',2);local(222,55,()=>{oval(0,0,6,6,null,'#b4cdd2',2);for(let j=0;j<4;j++){line([[4,-11],[11,-11],[11,-4]],'#b4cdd2',2);c.rotate(Math.PI/2)}});
- local(w-222,28,()=>{
-  rect(0,0,190,143,17,dark,'#cee6e652');
-  const s=Math.min(155/cam.room.w,112/cam.room.h);
-  c.translate((190-s*cam.room.w)/2,(143-s*cam.room.h)/2);
-  rect(0,0,s*cam.room.w,s*cam.room.h,3,'#406170','#76919d',2);
-  for(const o of art.obstacles)rect(o.x/128*s,o.y/100*s,o.w/128*s,o.h/100*s,1,'#233f51');
-  let v=cam.view(z);rect((cam.focus.x-v.w/2)*s,(cam.focus.y-v.h/2)*s,v.w*s,v.h*s,2,'#ffd47726',gold,3);
-  oval(cam.player.x*s,cam.player.y*s,5,5,aqua,ink,1.5)
- });
- local(127,602,()=>{
-  oval(0,0,70,70,'#0d24375e','#fff6dc70',3);oval(0,0,35,35,'#cee6e880','#ffffff9e',3);
-  for(let i=0;i<4;i++){path([[50,-6],[58,0],[50,6]],'#eaf4f2a1');c.rotate(Math.PI/2)}
- });
- local(w-101,588,()=>{
-  oval(0,0,57,57,'#163046a6','#fff7dcaa',3);oval(0,0,49,49,'#ffeecb1c','#ffffff66',1);
-  c.save();c.rotate(-.32);rect(-18,-6,36,32,13,cream);
-  for(let i=0;i<4;i++)rect(-18+i*9,-[21,29,25,19][i],7.5,34,5,cream);
-  line([[-14,12],[-30,-4]],cream,9);c.restore()
- });
- local(w-222,633,()=>{oval(0,0,42,42,'#163046a6','#fef3d7b3',3);rect(-7,-24,14,12,6,null,cream,4);rect(-17,-17,34,38,9,null,cream,4);rect(-11,1,22,13,4,cream)});
+ hud(c,cam,opts.mask);
  if(opts.hint&&!pt&&cam.phase==='idle'&&!opts.mask){
   const q=findStart(cam,art);
   const bd=cam.bounds();
   if(bd.l===bd.r&&bd.t===bd.b){rect(w/2-168,506,336,58,28,dark);label('已看全房间，镜头保持不动',w/2,535,23,cream)}
   else if(q)local(q.x,q.y,()=>{
    glow(0,0,70,'#ffbe328c','#ffbe3200');oval(0,0,26,26,'#ffcd6338',gold,3);oval(0,0,11,11,cream);
-   line([[-43,0],[-125,0],[-111,-12]],gold,5);line([[-125,0],[-111,12]],gold,5);
-   rect(-200,42,250,52,26,dark,'#ffdd86',2);label('长按空地，向左拖',-75,68,23,'#ffdb89')
+   rect(-160,42,216,52,26,dark,'#ffdd86',2);label('长按后，向左拖',-52,68,23,'#ffdb89')
   })
  }
  if(pt){
-   if(cam.phase==='pan'&&cam.anchor){
-    c.save();c.setLineDash([10,10]);line([[cam.anchor.x,cam.anchor.y],[pt.x,pt.y]],gold,4);c.restore();
-    oval(cam.anchor.x,cam.anchor.y,9,9,null,gold,3)
-   }
    local(pt.x,pt.y,()=>{
     oval(0,0,31,31,'#ffffff36','#ffffff80',2);
     oval(0,0,15,15,'#fff8ebde',dark,2);
@@ -617,13 +609,14 @@ function drawScene(canvas,cam,art,opts={}){
  c.restore()
 }
 function autoPan(cam,art,variant=0){
- const start=findStart(cam,art),p=cam.p,begin=450,go=begin+p.hold+230,release=go+2080,end=release+p.duration+580;
- const to=variant===1?{x:110,y:678}:{x:60,y:start.y};
+ const p=cam.p,w=p.aspect,begin=250,go=begin+p.hold+200,release=go+2300,end=release+p.duration+450;
+ const [x,y,tx,ty]=[[w*.68,420,w*.68-576,420],[w*.29,330,w*.29+320,330],[w*.48,146,w*.48,546],[w*.52,505,w*.52,175]][variant];
+ const start={x,y},to={x:tx,y:ty};
  let last=-1;
  return {end,release,go,start,update(t){
    if(last<begin&&t>=begin)cam.down(start,begin,reject(cam,art,start));
    if(t>=go&&last<release){
-    const a=ease(clamp((t-go)/1460,0,1),'sine');
+    const a=ease(clamp((t-go)/1300,0,1),'sine');
     cam.move({x:mix(start.x,to.x,a),y:mix(start.y,to.y,a)},Math.min(t,release));
    }
    if(t>=release&&last<release)cam.up(release);
@@ -700,12 +693,12 @@ function updateText(){
  for(const d of sliderDefs){$(d[0]).value=config[d[0]];$(d[0]+'Val').textContent=printVal(d,config[d[0]])}
  $('aspect').value=config.aspect;$('ease').value=config.ease;
  for(const b of $('rooms').children)b.setAttribute('aria-pressed',b.value===config.room);
- $('holdText').textContent='保持 '+config.hold+' ms';$('slopText').textContent='按住期间允许抖动 '+config.slop+' 像素。圆环填满才可拖，提前滑动就取消。';
- $('backText').textContent=config.duration+' ms 回位';
+ $('holdText').textContent='长按 '+config.hold+' ms 后拖动';$('slopText').textContent='长按容差 '+config.slop+' 像素，超出即取消。';
+ $('backText').textContent='松手 → '+config.duration+' ms 回位';
  $('curveTitle').textContent=names[config.ease]+'，'+config.duration+' ms 恢复跟随';
  $('curveMsg').textContent=({cubic:'起步快，接近跟随点时逐渐停稳。用时一半，已走完 87.5% 的路程。',sine:'两端速度为零，中段最快。用时一半，走完一半路程。',linear:'全程匀速，便于比较。松手和到达终点时的速度变化更明显。'})[config.ease];
  $('formula').textContent='回位进度 = '+({cubic:'1 − (1 − u)³',sine:'(1 − cos(πu)) / 2',linear:'u'})[config.ease];
- $('params').innerHTML=sliderDefs.map(d=>'<tr><td>'+d[1]+'</td><td>'+printVal(d,defaults[d[0]])+'</td><td>'+printVal(d,config[d[0]])+'</td><td>'+d[2]+' 至 '+d[3]+' '+d[5]+'，'+d[7]+'</td></tr>').join('')+'<tr><td>回位曲线</td><td>先快后慢</td><td>'+names[config.ease]+'</td><td>三次缓出、正弦缓入缓出、线性</td></tr><tr><td>边缘 / 热区外扩</td><td>24 / 12 px</td><td>24 / 12 px</td><td>固定，含边界线</td></tr>';
+ $('params').innerHTML=sliderDefs.map(d=>'<tr><td>'+d[1]+'</td><td>'+printVal(d,defaults[d[0]])+'</td><td>'+printVal(d,config[d[0]])+'</td><td>'+d[2]+' 至 '+d[3]+' '+d[5]+'，'+d[7]+'</td></tr>').join('')+'<tr><td>回位曲线</td><td>先快后慢</td><td>'+names[config.ease]+'</td><td>三次缓出、正弦缓入缓出、线性</td></tr><tr><td>起拖禁区</td><td>仅 UI</td><td>仅 UI</td><td>随 UI 布局更新</td></tr>';
  const f=n=>n.toFixed(2).replace(/\.00$/,'').replace(/(\.\d)0$/,'$1');
  $('limit').textContent=f(config.radius)+' m';
  $('explain').textContent='跟随点 B 在 ('+f(cam.home.x)+', '+f(cam.home.y)+')。'+(config.room==='wall'?'角色在 (1, 5.6)，左墙限制了跟随点。松手后兔子仍在画面左侧。':config.room==='small'?'房间深度小于画幅，纵向锁定。试试改变画幅或墙边留白。':'俯视图每格 1 米。虚线圆表示最大偏移，绿色区域表示当前镜距下允许的中心位置。');
@@ -720,15 +713,19 @@ function updateMap(){
 function status(){
  if(cam.phase==='deny'||(cam.phase==='idle'&&cam.reason))return cam.reason+' · '+(cam.phase==='deny'?'这次手势不能拖动镜头。':'镜头已在跟随位。');
  if(cam.phase==='hold')return '长按计时中，圆环填满后再移动手指。';
+ if(cam.phase==='pan'&&preview)return preview.dir+(cam.t>=preview.go+1300?'　按住不动 · 画面停住':cam.t>=preview.go?'　拖动中':'　长按成功');
  if(cam.phase==='pan')return cam.blocked?cam.blocked+' · 反向拖动会立即响应，松手回位。':'镜头已接管，移动手指查看房间，松手回位。';
- if(cam.phase==='return')return (slow?'¼ 速回放　':'')+'正在回位 · '+Math.round(cam.progress*config.duration)+' / '+config.duration+' ms';
- if(mask)return '红色区域不能起拖。试试按住课桌，再从绿色空地起拖。';
+ if(cam.phase==='return')return (slow?'¼ 速回放　':'')+'已松手 · 回位中 '+Math.round(cam.progress*config.duration)+' / '+config.duration+' ms';
+ if(mask)return '红色为 UI 禁区。角色、墙面、桌椅上都能起拖。';
  if(cam.finished)return '已回到正常跟随点。试试贴墙、斜拖，或调高最大镜距。';
  if(cam.p.room==='small')return '比较不同画幅下的可动方向。两轴都锁定时镜头保持不动。';
  if(cam.p.room==='wall')return '向左拖远后松手，观察兔子回到屏幕左侧的过程。';
- return '按住黄色光圈，等圆环填满再向左拖，找到右侧的宝箱。'
+ return '长按任意非 UI 位置拖动，松手回位。'
 }
 function draw(){
+ for(const b of document.querySelectorAll('[data-dir]'))b.setAttribute('aria-pressed',!!preview&&+b.dataset.dir===direction);
+ const i=cam.phase==='hold'?0:cam.phase==='pan'?(preview?cam.t>=preview.go+1300:cam.blocked)?2:1:cam.phase==='return'?3:-1;
+ document.querySelectorAll('.flow span').forEach((s,n)=>s.classList.toggle('active',i===n));
  drawScene(game,cam,art,{mask,hint});updateMap();
  $('distance').textContent=cam.offset.toFixed(2)+' m';$('mag').textContent=cam.zoom.toFixed(2)+'×';
  if(cam.phase==='return'||cam.finished&&cam.ret)drawSample(cam.progress);
@@ -759,8 +756,9 @@ function reset(){
  drawScene($('zones'),cam,art,{mask:true});
  updateText();drawSample(.5);draw()
 }
-function play(variant=0){
- reset();hint=false;preview=autoPan(cam,art,variant);preview.at=performance.now();
+let direction=0;
+function play(variant=direction){
+ direction=variant;reset();hint=false;preview=autoPan(cam,art,variant);preview.at=performance.now();preview.dir=['手指向左，看右侧','手指向右，看左侧','手指向下，看上方','手指向上，看下方'][variant];
  $('play').textContent='■ 停止演示';schedule()
 }
 function getPoint(e){
@@ -800,13 +798,13 @@ $('slow').onclick=()=>{
  if(preview)play();else if(cam.phase==='return')reset()
 };
 $('reset').onclick=()=>{
- Object.assign(config,defaults);slow=false;mask=false;$('mask').textContent='显示禁区';$('slow').textContent='回位慢放';
+ direction=0;Object.assign(config,defaults);slow=false;mask=false;$('mask').textContent='显示禁区';$('slow').textContent='回位慢放';
  for(let id of ['slow','mask'])$(id).setAttribute('aria-pressed',false);
  reset()
 };
 for(const b of $('rooms').children)b.onclick=()=>{config.room=b.value;reset()};
 for(const k of ['ease','aspect'])$(k).onchange=e=>{config[k]=k==='aspect'?Number(e.target.value):e.target.value;reset()};
-$('rangePlay').onclick=()=>play(1);
+$('rangePlay').onclick=()=>play(0);
 $('sample').oninput=e=>{cancelAnimationFrame(sampleFrame);drawSample(e.target.value/100)};
 $('curvePlay').onclick=()=>{
  if(preview||cam.phase!=='idle')reset();
@@ -827,5 +825,11 @@ function scrollNav(){
  for(let link of navLinks)link.classList.toggle('on',current===link)
 }
 window.addEventListener('scroll',scrollNav,{passive:true});scrollNav();reset();
+
+for(const b of document.querySelectorAll('[data-dir]'))b.onclick=()=>play(+b.dataset.dir);
+
+for(const b of document.querySelectorAll('.loadRef'))b.onclick=()=>{
+ const f=document.createElement('iframe');f.src='https://player.bilibili.com/player.html?bvid='+b.dataset.vid+'&page=1&autoplay=0&danmaku=0';f.title=b.parentElement.querySelector('h3').textContent;f.allowFullscreen=true;f.referrerPolicy='no-referrer';b.replaceWith(f)
+};
 </script>
 </body></html>
