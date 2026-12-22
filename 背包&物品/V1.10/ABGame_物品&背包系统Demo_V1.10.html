@@ -791,7 +791,7 @@ function cellInner(e,w,h,src){
   if(count>=3)x+='<span class="bbSyn" style="animation-delay:-'+(performance.now()%2600)+'ms">可合成</span>';
  }
  if(d.fn)x+=e.cdT>0?`<span class="cdc">${Math.ceil(e.cdT)}s</span>`:`<span class="fn"></span>`;
- if(src==='bag'){const si=S.wbar.indexOf(e.uid);if(si>=0)x+=`<span class="mk ${S.hand==='w'&&S.curSlot===si?'h':''}">${si+1}</span>`;
+ if(src==='bag'){if(d.cat==='weapon'&&S.wbar.includes(e.uid))x+='<span class="bbTick">✓</span>';
   if(KIND(e)===2&&skey(e)===S.ballKey)x+=`<span class="mk ${S.hand==='b'?'h':''}">●</span>`;
   if(KIND(e)===1&&skey(e)===S.medKey)x+=`<span class="bbTick">✓</span>`;
   if(KIND(e)===3&&e.uid===S.lootUid)x+=`<span class="bbTick">✓</span>`}
