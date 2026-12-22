@@ -140,8 +140,6 @@ html,body{height:100%;background:#0b0f16;color:#e8eef2;font-family:"PingFang SC"
 .cell .ic{font-size:40px;pointer-events:none;filter:drop-shadow(0 2px 2px #0006)}
 .cell .nm{position:absolute;left:5px;top:3px;right:5px;overflow:hidden;text-overflow:ellipsis;font-size:12px;font-weight:800;color:#fff;text-shadow:0 1px 2px #000;white-space:nowrap;pointer-events:none}
 .cell .ct{position:absolute;right:5px;bottom:2px;font-size:14px;font-weight:800;text-shadow:0 1px 2px #000;pointer-events:none}
-.cell .mk{position:absolute;right:4px;top:22px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#0009;font-size:11px;font-weight:800;display:grid;place-items:center;pointer-events:none}
-.cell .mk.h{background:#9be8d2;color:#123}
 .cell .fn{position:absolute;right:4px;bottom:4px;width:10px;height:10px;border-radius:50%;background:#7cf29c;box-shadow:0 0 0 2px #0006;pointer-events:none}
 .cell .cdc{position:absolute;inset:0;background:#0009;display:grid;place-items:center;font-size:16px;font-weight:800;pointer-events:none}
 .cell.pick{box-shadow:inset 0 0 0 3px #fff}
@@ -347,10 +345,9 @@ kbd{display:inline-block;min-width:20px;padding:0 4px;border-radius:4px;backgrou
 .cell .bbTick{position:absolute;right:4px;top:0;line-height:16px;text-align:center;width:16px;height:19px;color:#49371F;background:#F8DA90;clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%);font-size:13px;font-weight:900;pointer-events:none}
 .cell .bbSyn{position:absolute;z-index:1;bottom:3px;left:4px;padding:0 4px;border-radius:4px;background:#0e2231ed;color:#A6DDB4;font:bold 12px/16px 'Microsoft YaHei',sans-serif;animation:bbHop 2.6s infinite;pointer-events:none}
 .cell:has(.bbSyn) .ic{scale:.79;translate:0 -1px}
-.cell:has(.bbTick,.mk) .nm{right:23px}
-.cell .mk{top:2px;background:none;color:#f8da90}
+.cell:has(.bbTick) .nm{right:23px}
 .cell .bd{top:21px;right:2px}
-.cell:has(.bbSyn,.bbTick,.mk,.fn):not(.pick){box-shadow:none}
+.cell:has(.bbSyn,.bbTick,.fn):not(.pick){box-shadow:none}
 @keyframes bbHop{0%,15.385%,27.692%,100%{transform:translateY(0);animation-timing-function:ease-out}7.692%{transform:translateY(-4px);animation-timing-function:ease-in}21.538%{transform:translateY(-2.3px);animation-timing-function:ease-in}}
 </style></head><body>
 <a data-local href="../../总目录/index.html" style="position:fixed;left:14px;bottom:12px;z-index:9999;background:#0d1217e0;border:1px solid #2a3542;border-radius:99px;padding:6px 14px;color:#9be8d2;text-decoration:none;font:13px 'Microsoft YaHei',sans-serif">⌂ 总目录</a>
@@ -791,10 +788,12 @@ function cellInner(e,w,h,src){
   if(count>=3)x+='<span class="bbSyn" style="animation-delay:-'+(performance.now()%2600)+'ms">可合成</span>';
  }
  if(d.fn)x+=e.cdT>0?`<span class="cdc">${Math.ceil(e.cdT)}s</span>`:`<span class="fn"></span>`;
- if(src==='bag'){if(d.cat==='weapon'&&S.wbar.includes(e.uid))x+='<span class="bbTick">✓</span>';
-  if(KIND(e)===2&&skey(e)===S.ballKey)x+=`<span class="mk ${S.hand==='b'?'h':''}">●</span>`;
-  if(KIND(e)===1&&skey(e)===S.medKey)x+=`<span class="bbTick">✓</span>`;
-  if(KIND(e)===3&&e.uid===S.lootUid)x+=`<span class="bbTick">✓</span>`}
+ if(src==='bag'){
+  const k=KIND(e);
+  const equipped=(d.cat==='weapon'&&S.wbar.includes(e.uid))||
+    (k===1&&skey(e)===S.medKey)||(k===2&&skey(e)===S.ballKey)||(k===3&&e.uid===S.lootUid);
+  if(equipped)x+='<span class="bbTick">✓</span>';
+ }
  return x;
 }
 function itemHTML(p,src,nd,dim){const e=p.e,[w,h]=dims(p),pk=S.sel&&S.sel.src===src&&S.sel.uid===e.uid?'pick':'';
